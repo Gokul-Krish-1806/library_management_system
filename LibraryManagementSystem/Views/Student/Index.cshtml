@@ -186,16 +186,16 @@
     </div>
     <div class="table-container">
         <table>
-            <thead><tr><th>Book</th><th>Requested</th><th>Preferred Due Date</th><th>Final Due Date</th><th>Status</th><th>Admin Remarks</th></tr></thead>
+            <thead><tr><th>Book</th><th>Requested</th><th>Preferred Due Date</th><th>Final Due Date</th><th>Returned Date</th><th>Status</th><th>Admin Remarks</th></tr></thead>
             <tbody>
                 @if (Model?.BookRequests?.Count > 0)
                 {
                     foreach (var request in Model.BookRequests.OrderByDescending(r => r.RequestDate))
                     {
-                        <tr><td>@request.BookTitle</td><td>@request.RequestDate.ToString("dd MMM yyyy")</td><td>@request.PreferredDueDate.ToString("dd MMM yyyy")</td><td>@(request.FinalDueDate?.ToString("dd MMM yyyy") ?? "—")</td><td><span class="status">@request.Status</span></td><td>@(request.AdminRemarks ?? "—")</td></tr>
+                        <tr><td>@request.BookTitle</td><td>@request.RequestDate.ToString("dd MMM yyyy")</td><td>@request.PreferredDueDate.ToString("dd MMM yyyy")</td><td>@(request.FinalDueDate?.ToString("dd MMM yyyy") ?? "—")</td><td>@(request.ReturnDate?.ToString("dd MMM yyyy") ?? "—")</td><td><span class="status">@request.Status</span></td><td>@(request.AdminRemarks ?? "—")</td></tr>
                     }
                 }
-                else { <tr><td colspan="6">No book requests submitted.</td></tr> }
+                else { <tr><td colspan="7">No book requests submitted.</td></tr> }
             </tbody>
         </table>
     </div>

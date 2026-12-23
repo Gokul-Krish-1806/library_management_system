@@ -72,8 +72,23 @@ CREATE OR ALTER PROCEDURE dbo.Student_GetBookRequests @StudentUserId INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT r.RequestId, r.BookId, b.Title AS BookTitle, r.RequestDate, r.PreferredDueDate, r.FinalDueDate, r.IssueDate, r.Status, r.AdminRemarks
-    FROM dbo.BookRequests r INNER JOIN dbo.Books b ON b.BookId = r.BookId
+    SELECT r.RequestId, r.BookId, b.Title AS BookTitle, r.RequestDate, r.PreferredDueDate, r.FinalDueDate, r.IssueDate, i.ReturnDate, r.Status, r.AdminRemarks
+    FROM dbo.BookRequests r
+    INNER JOIN dbo.Books b ON b.BookId = r.BookId
+    OUTER APPLY
+    (
+        SELECT TOP (1) bi.ReturnDate
+        FROM dbo.BookIssues bi
+        INNER JOIN dbo.BookCopies bc ON bc.CopyId = bi.CopyId
+        WHERE bc.BookId = r.BookId
+          AND bi.StudentId = r.StudentUserId
+        ORDER BY CASE
+                     WHEN r.IssueDate IS NOT NULL
+                          AND CONVERT(date, bi.IssueDate) = CONVERT(date, r.IssueDate) THEN 0
+                     ELSE 1
+                 END,
+                 bi.IssueId DESC
+    ) i
     WHERE r.StudentUserId = @StudentUserId ORDER BY r.RequestDate DESC;
 END;
 GO
