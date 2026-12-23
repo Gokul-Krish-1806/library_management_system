@@ -16,7 +16,8 @@
         dashboard: "Admin Dashboard",
         requests: "Book Requests",
         books: "Book Management",
-        fines: "Fines"
+        fines: "Fines",
+        students: "Student Management"
     };
 
     function activateTab(tabName, syncUrl = true) {
@@ -208,6 +209,12 @@
         window.print();
     });
 
-    const initialTab = new URLSearchParams(window.location.search).get("tab") || body.dataset.activeTab || "dashboard";
-    activateTab(initialTab, false);
+    const initialTab =
+        body.dataset.activeTab ||
+        new URLSearchParams(window.location.search).get("tab") ||
+        "dashboard";
+
+    if (tabTitles[initialTab]) {
+        activateTab(initialTab, false);
+    }
 });

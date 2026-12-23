@@ -15,16 +15,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@(ViewData["Title"] ?? "Admin Dashboard") - Book Nest</title>
 
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+
+    <!-- Bootstrap Icons -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- Admin Custom CSS -->
     <link rel="stylesheet"
           href="~/css/admin.css"
           asp-append-version="true" />
+
     @await RenderSectionAsync("Styles", required: false)
 </head>
+
 <body data-active-tab="@activeTab">
     <div class="admin-shell">
+
         <aside class="sidebar" id="adminSidebar">
+
             <div class="brand">
                 <i class="bi bi-book-half"></i>
                 <div>
@@ -34,127 +45,223 @@
             </div>
 
             <nav class="nav-list" aria-label="Admin sections">
-                <button type="button" class="nav-btn @(activeTab == "dashboard" ? "is-active" : "")" data-tab="dashboard">
+
+                <a asp-controller="Admin"
+                   asp-action="Index"
+                   asp-route-tab="dashboard"
+                   class="nav-btn @(activeTab == "dashboard" ? "is-active" : "")">
                     <i class="bi bi-speedometer2"></i>
                     <span>Dashboard</span>
-                </button>
-                <button type="button" class="nav-btn @(activeTab == "requests" ? "is-active" : "")" data-tab="requests">
+                </a>
+
+                <a asp-controller="Admin"
+                   asp-action="Index"
+                   asp-route-tab="requests"
+                   class="nav-btn @(activeTab == "requests" ? "is-active" : "")">
                     <i class="bi bi-inbox"></i>
                     <span>Book Requests</span>
-                </button>
-                <button type="button" class="nav-btn @(activeTab == "books" ? "is-active" : "")" data-tab="books">
+                </a>
+
+                <a asp-controller="Admin"
+                   asp-action="Index"
+                   asp-route-tab="books"
+                   class="nav-btn @(activeTab == "books" ? "is-active" : "")">
                     <i class="bi bi-journals"></i>
                     <span>Books</span>
-                </button>
-                <button type="button" class="nav-btn @(activeTab == "fines" ? "is-active" : "")" data-tab="fines">
+                </a>
+
+                <a asp-controller="Admin"
+                   asp-action="Index"
+                   asp-route-tab="fines"
+                   class="nav-btn @(activeTab == "fines" ? "is-active" : "")">
                     <i class="bi bi-receipt"></i>
                     <span>Fines</span>
-                </button>
+                </a>
+
+                <!-- Student Management -->
+                <a asp-controller="Admin"
+                   asp-action="StudentManagement"
+                   class="nav-btn @(activeTab == "students" ? "is-active" : "")">
+                    <i class="bi bi-people"></i>
+                    <span>Student Management</span>
+                </a>
+
             </nav>
 
             <div class="sidebar-footer">
-                <a asp-controller="Account" asp-action="CreateAdmin" class="btn btn-ghost">
+
+                <a asp-controller="Account"
+                   asp-action="CreateAdmin"
+                   class="btn btn-ghost">
                     <i class="bi bi-person-plus"></i>
                     <span>Create Admin</span>
                 </a>
 
-                <form asp-controller="Account" asp-action="Logout" method="post">
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
                     @Html.AntiForgeryToken()
+
                     <button type="submit" class="btn btn-danger-outline">
                         <i class="bi bi-box-arrow-right"></i>
                         <span>Logout</span>
                     </button>
+
                 </form>
+
             </div>
         </aside>
 
         <main class="main-content">
+
             <header class="topbar">
+
                 <div class="topbar-left">
-                    <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+
+                    <button type="button"
+                            class="icon-btn mobile-menu-btn"
+                            id="mobileMenuBtn"
+                            aria-label="Toggle menu">
                         <i class="bi bi-list"></i>
                     </button>
+
                     <div>
-                        <h1 id="pageHeading">@(ViewData["Title"] ?? "Admin Dashboard")</h1>
-                        <p class="muted">Manage books, circulation, fines, and monthly reports</p>
+                        <h1 id="pageHeading">
+                            @(ViewData["Title"] ?? "Admin Dashboard")
+                        </h1>
+
+                        <p class="muted">
+                            Manage books, circulation, fines, and monthly reports
+                        </p>
                     </div>
+
                 </div>
 
                 <div class="topbar-actions">
+
                     <div class="search-box">
                         <i class="bi bi-search"></i>
-                        <input type="search" id="globalSearch" placeholder="Filter active table..." autocomplete="off" />
+
+                        <input type="search"
+                               id="globalSearch"
+                               placeholder="Filter active table..."
+                               autocomplete="off" />
                     </div>
+
                 </div>
+
             </header>
 
-            @if (TempData["SuccessMessage"] != null)
-            {
-                <div class="alert alert-success" role="alert">
-                    <i class="bi bi-check-circle-fill"></i>
-                    <span>@TempData["SuccessMessage"]</span>
-                </div>
-            }
-
-            @if (TempData["ErrorMessage"] != null)
-            {
-                <div class="alert alert-error" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                    <span>@TempData["ErrorMessage"]</span>
-                </div>
-            }
-
+            <!-- Page Content -->
             @RenderBody()
+
         </main>
     </div>
 
-    <div class="modal-backdrop" id="editBookModal" aria-hidden="true">
-        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <!-- Edit Book Modal -->
+    <div class="modal-backdrop"
+         id="editBookModal"
+         aria-hidden="true">
+
+        <div class="modal-card"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="editModalTitle">
+
             <div class="card-head">
+
                 <h3 id="editModalTitle">Edit Book</h3>
-                <button type="button" class="icon-btn" id="closeEditModal" aria-label="Close">
+
+                <button type="button"
+                        class="icon-btn"
+                        id="closeEditModal"
+                        aria-label="Close">
                     <i class="bi bi-x-lg"></i>
                 </button>
+
             </div>
+
             <form asp-controller="Admin"
                   asp-action="UpdateBook"
                   method="post"
                   enctype="multipart/form-data"
                   class="modal-form"
                   data-http-method="PUT">
+
                 @Html.AntiForgeryToken()
-                <input type="hidden" name="BookId" id="editBookId" />
+
+                <input type="hidden"
+                       name="BookId"
+                       id="editBookId" />
 
                 <label>
                     Title
-                    <input type="text" name="Title" id="editBookTitle" required />
+                    <input type="text"
+                           name="Title"
+                           id="editBookTitle"
+                           required />
                 </label>
+
                 <label>
                     Author
-                    <input type="text" name="Author" id="editBookAuthor" required />
+                    <input type="text"
+                           name="Author"
+                           id="editBookAuthor"
+                           required />
                 </label>
+
                 <label>
                     Category
-                    <input type="text" name="Category" id="editBookCategory" required />
+                    <input type="text"
+                           name="Category"
+                           id="editBookCategory"
+                           required />
                 </label>
+
                 <label>
                     Total Quantity
-                    <input type="number" name="TotalQuantity" id="editBookQuantity" min="0" required />
+                    <input type="number"
+                           name="TotalQuantity"
+                           id="editBookQuantity"
+                           min="0"
+                           required />
                 </label>
+
                 <label>
                     Book Cover Image
-                    <input type="file" name="coverImage" accept=".jpg,.jpeg,.png,.webp" />
+                    <input type="file"
+                           name="coverImage"
+                           accept=".jpg,.jpeg,.png,.webp" />
                 </label>
 
                 <div class="modal-actions">
-                    <button type="button" class="btn btn-secondary" id="cancelEditModal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            id="cancelEditModal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Save Changes
+                    </button>
+
                 </div>
+
             </form>
+
         </div>
     </div>
 
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Admin JavaScript -->
     <script src="~/js/admin.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

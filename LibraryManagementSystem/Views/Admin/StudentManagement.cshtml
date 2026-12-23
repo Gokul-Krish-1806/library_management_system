@@ -1,0 +1,136 @@
+﻿@model List<LibraryManagementPortal.Models.Student>
+
+@{
+    ViewData["Title"] = "Student Management";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid py-4 student-management">
+
+    <h2>Student Management</h2>
+    <p class="text-muted">Manage student accounts.</p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm mt-4 student-card">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>User ID</th>
+                        <th>Student Name</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var student in Model)
+                        {
+                            <tr>
+                                <td>@student.UserID</td>
+
+                                <td>@student.FirstName @student.LastName</td>
+
+                                <td>@student.Username</td>
+
+                                <td>@student.Email</td>
+
+                                <td>
+                                    @if (student.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Inactive</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="d-flex gap-2">
+
+                                        <!-- Activate Student -->
+                                        <form asp-controller="Admin"
+                                              asp-action="UpdateStudentStatus"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="userID"
+                                                   value="@student.UserID" />
+
+                                            <input type="hidden"
+                                                   name="isActive"
+                                                   value="true" />
+
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm"
+                                                    disabled="@student.IsActive">
+                                                Activate
+                                            </button>
+                                        </form>
+
+                                        <!-- Deactivate Student -->
+                                        <form asp-controller="Admin"
+                                              asp-action="UpdateStudentStatus"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="userID"
+                                                   value="@student.UserID" />
+
+                                            <input type="hidden"
+                                                   name="isActive"
+                                                   value="false" />
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm"
+                                                    disabled="@(!student.IsActive)">
+                                                Deactivate
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                No students found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>

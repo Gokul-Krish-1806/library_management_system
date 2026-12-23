@@ -509,3 +509,93 @@ tr:last-child td {
         display: none;
     }
 }
+.nav-list a.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-decoration: none;
+    color: inherit;
+}
+
+
+/* =====================================
+   STUDENT MANAGEMENT
+===================================== */
+
+.student-management {
+    padding: 24px;
+}
+
+    /* Remove underline from links */
+    .student-management a,
+    .student-management a:hover,
+    .student-management a:focus {
+        text-decoration: none;
+    }
+
+    .student-management h2 {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .student-management .student-card {
+        background: #ffffff;
+        border: 1px solid var(--border, #e2e8f0);
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+    }
+
+    .student-management .table {
+        margin-bottom: 0;
+    }
+
+        .student-management .table th {
+            font-weight: 600;
+            color: var(--text, #182033);
+            white-space: nowrap;
+        }
+
+        .student-management .table td {
+            vertical-align: middle;
+        }
+
+    .student-management .badge {
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    .student-management .btn {
+        border-radius: 6px;
+        font-weight: 500;
+    }
+
+    .student-management .d-flex {
+        flex-wrap: wrap;
+    }
+
+@media (max-width: 768px) {
+
+    .student-management {
+        padding: 12px;
+    }
+
+        .student-management .table {
+            min-width: 700px;
+        }
+
+        .student-management .student-card {
+            overflow-x: auto;
+        }
+}
+.student-management a,
+.student-management a:hover,
+.student-management a:focus,
+.student-management a:active,
+.student-management a:visited {
+    text-decoration: none !important;
+    border-bottom: none !important;
+}

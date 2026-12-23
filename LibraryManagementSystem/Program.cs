@@ -1,18 +1,14 @@
 
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Identity;
-
 using LibraryManagementPortal.Data;
 using LibraryManagementPortal.Interfaces;
 using LibraryManagementPortal.Models;
 using LibraryManagementPortal.Repositories;
 
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddAntiforgery(options =>
-{
-    options.HeaderName = "RequestVerificationToken";
-});
 
 // ==========================================
 // 1. MVC SERVICES
@@ -22,14 +18,24 @@ builder.Services.AddControllersWithViews();
 
 
 // ==========================================
-// 2. DATABASE CONNECTION
+// 2. ANTIFORGERY CONFIGURATION
+// ==========================================
+
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "RequestVerificationToken";
+});
+
+
+// ==========================================
+// 3. DATABASE CONNECTION
 // ==========================================
 
 builder.Services.AddScoped<DbConnection>();
 
 
 // ==========================================
-// 3. REPOSITORY PATTERN
+// 4. REPOSITORY PATTERN - DEPENDENCY INJECTION
 // ==========================================
 
 // User Repository
@@ -38,9 +44,12 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 // Admin Repository
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 
+// Student Repository
+builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+
 
 // ==========================================
-// 4. PASSWORD HASHER
+// 5. PASSWORD HASHER
 // ==========================================
 
 builder.Services.AddScoped<
@@ -49,7 +58,7 @@ builder.Services.AddScoped<
 
 
 // ==========================================
-// 5. COOKIE AUTHENTICATION
+// 6. COOKIE AUTHENTICATION
 // ==========================================
 
 builder.Services.AddAuthentication(
@@ -75,21 +84,21 @@ builder.Services.AddAuthentication(
 
 
 // ==========================================
-// 6. AUTHORIZATION
+// 7. AUTHORIZATION
 // ==========================================
 
 builder.Services.AddAuthorization();
 
 
 // ==========================================
-// 7. BUILD APPLICATION
+// 8. BUILD APPLICATION
 // ==========================================
 
 var app = builder.Build();
 
 
 // ==========================================
-// 8. ERROR HANDLING
+// 9. ERROR HANDLING
 // ==========================================
 
 if (!app.Environment.IsDevelopment())
@@ -101,7 +110,7 @@ if (!app.Environment.IsDevelopment())
 
 
 // ==========================================
-// 9. MIDDLEWARE PIPELINE
+// 10. MIDDLEWARE PIPELINE
 // ==========================================
 
 app.UseHttpsRedirection();
@@ -117,7 +126,7 @@ app.UseAuthorization();
 
 
 // ==========================================
-// 10. DEFAULT ROUTE
+// 11. DEFAULT ROUTE
 // ==========================================
 
 app.MapControllerRoute(
@@ -126,8 +135,7 @@ app.MapControllerRoute(
 
 
 // ==========================================
-// 11. RUN APPLICATION
+// 12. RUN APPLICATION
 // ==========================================
 
 app.Run();
-
