@@ -1,0 +1,316 @@
+﻿@model LibraryManagementPortal.ViewModels.RegistrationViewModel
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Registration";
+    Layout = null;
+
+    var states = ViewBag.States as IEnumerable<string> ?? Enumerable.Empty<string>();
+    var cities = ViewBag.Cities as IEnumerable<string> ?? Enumerable.Empty<string>();
+    var selectedCity = ViewBag.SelectedCity as string ?? Model?.City ?? string.Empty;
+    var hasCities = cities.Any();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Book Nest - Registration</title>
+
+    <link rel="stylesheet"
+          href="~/css/register.css"
+          asp-append-version="true">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body>
+    <div class="register-container">
+        <div class="register-card">
+
+            <div class="logo">
+                <i class="bi bi-book-half"></i>
+            </div>
+
+            <h1>Book Nest</h1>
+            <p class="subtitle">Create your account</p>
+
+            <form asp-controller="Account"
+                  asp-action="Register"
+                  method="post"
+                  id="registerForm"
+                  novalidate>
+
+                @Html.AntiForgeryToken()
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="success-message">
+                        <i class="bi bi-check-circle-fill"></i>
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                <div asp-validation-summary="ModelOnly"
+                     class="validation-summary"></div>
+
+                <h3 class="section-title">Personal Information</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="FirstName">First Name</label>
+                        <input asp-for="FirstName"
+                               placeholder="Enter first name"
+                               autocomplete="given-name">
+                        <span asp-validation-for="FirstName" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="LastName">Last Name</label>
+                        <input asp-for="LastName"
+                               placeholder="Enter last name"
+                               autocomplete="family-name">
+                        <span asp-validation-for="LastName" class="error-message"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="DateOfBirth">Date of Birth</label>
+                        <input asp-for="DateOfBirth" type="date" id="DateOfBirth">
+                        <span asp-validation-for="DateOfBirth" class="error-message"></span>
+                        <small class="hint">You must be at least 18 years old.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gender</label>
+
+                        <div class="gender-options">
+                            <label>
+                                <input asp-for="Gender" type="radio" value="Male">
+                                Male
+                            </label>
+
+                            <label>
+                                <input asp-for="Gender" type="radio" value="Female">
+                                Female
+                            </label>
+
+                            <label>
+                                <input asp-for="Gender" type="radio" value="Other">
+                                Other
+                            </label>
+                        </div>
+
+                        <span asp-validation-for="Gender" class="error-message"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="PhoneNumber">Phone Number</label>
+                        <input asp-for="PhoneNumber"
+                               type="tel"
+                               maxlength="10"
+                               placeholder="10-digit mobile number"
+                               autocomplete="tel"
+                               data-field-name="Phone number">
+                        <span asp-validation-for="PhoneNumber" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Email">Email Address</label>
+                        <input asp-for="Email"
+                               type="email"
+                               placeholder="example@gmail.com"
+                               autocomplete="email"
+                               data-field-name="Email address">
+                        <span asp-validation-for="Email" class="error-message"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Address">Address</label>
+                    <textarea asp-for="Address"
+                              rows="3"
+                              placeholder="Enter your address"
+                              data-field-name="Address"></textarea>
+                    <span asp-validation-for="Address" class="error-message"></span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="State">State</label>
+
+                        <select asp-for="State" id="State">
+                            <option value="">Select State</option>
+                            @foreach (string stateName in states)
+                            {
+                                <option value="@stateName">@stateName</option>
+                            }
+                        </select>
+
+                        <span asp-validation-for="State" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="City">City</label>
+
+                        @if (hasCities)
+                        {
+                            <select asp-for="City"
+                                    id="City"
+                                    data-selected="@selectedCity">
+                                <option value="">Select City</option>
+                                @foreach (string cityName in cities)
+                                {
+                                    <option value="@cityName">@cityName</option>
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <select asp-for="City"
+                                    id="City"
+                                    data-selected="@selectedCity"
+                                    disabled>
+                                <option value="">Select City</option>
+                            </select>
+                        }
+
+                        <span asp-validation-for="City" class="error-message"></span>
+                    </div>
+                </div>
+
+                <h3 class="section-title">Account Information</h3>
+
+                <div class="form-group">
+                    <label>Account Type</label>
+
+                    <input type="text"
+                           value="Student"
+                           readonly
+                           class="readonly-input">
+
+                    <input type="hidden"
+                           asp-for="Role"
+                           value="Student">
+
+                    <small class="hint">
+                        Public registration is available for Student accounts only.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Username">Username</label>
+
+                    <div class="input-wrapper">
+                        <i class="bi bi-person input-icon"></i>
+                        <input asp-for="Username"
+                               placeholder="Create username"
+                               autocomplete="username"
+                               data-field-name="Username">
+                    </div>
+
+                    <span asp-validation-for="Username" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock input-icon"></i>
+
+                        <input asp-for="Password"
+                               type="password"
+                               id="Password"
+                               placeholder="Create password"
+                               autocomplete="new-password">
+
+                        <button type="button"
+                                class="toggle-password"
+                                data-target="Password"
+                                aria-label="Show password"
+                                aria-pressed="false">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="Password" class="error-message"></span>
+
+                    <small class="hint">
+                        Minimum 8 characters, uppercase, lowercase, number and special character.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">Confirm Password</label>
+
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock input-icon"></i>
+
+                        <input asp-for="ConfirmPassword"
+                               type="password"
+                               id="ConfirmPassword"
+                               placeholder="Confirm password"
+                               autocomplete="new-password">
+
+                        <button type="button"
+                                class="toggle-password"
+                                data-target="ConfirmPassword"
+                                aria-label="Show confirm password"
+                                aria-pressed="false">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="ConfirmPassword" class="error-message"></span>
+                </div>
+
+                <!-- TERMS AND CONDITIONS -->
+
+                <div class="terms-container">
+                    <label class="terms-label">
+                        <input type="checkbox" id="TermsAccepted" name="TermsAccepted">
+                        <span>
+                            I agree to the
+                            <a href="#" target="_blank">Terms and Conditions</a>.
+                        </span>
+                    </label>
+
+                    <span id="termsError" class="error-message"></span>
+                </div>
+
+                <!-- CREATE ACCOUNT BUTTON -->
+
+                <button type="submit"
+                        id="registerButton"
+                        class="register-button"
+                        disabled>
+
+                    <i class="bi bi-person-plus"></i>
+                    Sign up
+                </button>
+
+                <p class="login-text">
+                    Already have an account?
+
+                    <a asp-controller="Account" asp-action="Login">
+                        Sign In
+                    </a>
+                </p>
+
+            </form>
+        </div>
+
+        <p class="footer-text">
+            © 2026 Library Management Portal
+        </p>
+    </div>
+
+    <script src="~/js/register.js" asp-append-version="true"></script>
+</body>
+</html>

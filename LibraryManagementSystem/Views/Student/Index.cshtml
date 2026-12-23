@@ -1,0 +1,300 @@
+﻿@model LibraryManagementPortal.ViewModels.StudentPortalViewModel
+@using System.Linq
+@using System.Collections.Generic
+@{
+    ViewData["Title"] = "Student Dashboard";
+    Layout = "_StudentLayout";
+    string defaultCover = Url.Content("~/images/default-book.png");
+
+    var categoryLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["1"] = "Programming",
+        ["2"] = "Core CS"
+    };
+
+    string FormatCategory(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "General";
+        return categoryLabels.TryGetValue(raw.Trim(), out var mapped) ? mapped : raw.Trim();
+    }
+
+    var catalogBooks = Model?.CatalogBooks ?? new List<LibraryManagementPortal.ViewModels.StudentCatalogBookViewModel>();
+    var issuedBooks = Model?.IssuedBooks ?? new List<LibraryManagementPortal.ViewModels.StudentIssuedBookViewModel>();
+
+    var availableBooks = catalogBooks.Where(b => b.AvailableCopies > 0).ToList();
+    var upcomingDues = issuedBooks.OrderBy(b => b.DueDate).Take(3).ToList();
+
+    int studentId = Model?.StudentUserId ?? 0;
+    string studentName = User.Identity?.Name ?? "Student";
+    int issuedCount = issuedBooks.Count;
+    int overdueCount = issuedBooks.Count(b =>
+        string.Equals(b.Status, "Overdue", StringComparison.OrdinalIgnoreCase) ||
+        b.DueDate.Date < DateTime.Today);
+    decimal pendingFine = Model?.PendingFine ?? 0m;
+
+    ViewBag.StudentUserId = studentId;
+    ViewBag.HasStudentAlert = overdueCount > 0 || pendingFine > 0m;
+}
+
+<div class="student-section is-active" data-section-panel="dashboard">
+    <div class="welcome-section">
+        <div>
+            <h1>Hello, @studentName!</h1>
+            <p>View your borrowed books, admin-assigned due dates, and live catalog availability.</p>
+            <span class="student-id-badge">
+                <i class="fa-solid fa-id-card"></i> Student ID: #@studentId
+            </span>
+        </div>
+        <div class="welcome-icon"><i class="fa-solid fa-book-open"></i></div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-book"></i></div>
+            <div><p>Issued Books</p><h2>@issuedCount.ToString("D2")</h2></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-layer-group"></i></div>
+            <div><p>Available Titles</p><h2>@availableBooks.Count.ToString("D2")</h2></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div>
+            <div><p>Overdue Books</p><h2>@overdueCount.ToString("D2")</h2></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            <div><p>Pending Fine</p><h2>&#8377;@pendingFine.ToString("N2")</h2></div>
+        </div>
+    </div>
+
+    <div class="bottom-grid">
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Upcoming Due Dates</h2>
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            @if (upcomingDues.Count == 0)
+            {
+                <p class="muted-note">No upcoming due dates.</p>
+            }
+            else
+            {
+                foreach (var due in upcomingDues)
+                {
+                    int daysLeft = (due.DueDate.Date - DateTime.Today).Days;
+                    string badgeText = daysLeft < 0 ? $"{Math.Abs(daysLeft)}d Late" : $"{daysLeft} Days";
+                    <div class="due-item">
+                        <div>
+                            <h4>@due.BookTitle</h4>
+                            <p>Due: @due.DueDate.ToString("dd MMMM yyyy")</p>
+                        </div>
+                        <span class="days-left @(daysLeft <= 3 ? "warning" : "")">@badgeText</span>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Fine Details</h2>
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+            <div class="due-item">
+                <div><h4>Pending Fine</h4><p>Unpaid overdue library fines</p></div>
+                <span class="days-left @(pendingFine > 0 ? "warning" : "")">&#8377;@pendingFine.ToString("N2")</span>
+            </div>
+            <div class="due-item">
+                <div><h4>Payment Status</h4><p>Student ID #@studentId</p></div>
+                <span class="status @(pendingFine > 0 ? "overdue-status" : "active-status")">
+                    @(pendingFine > 0 ? "Pending" : "Cleared")
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="student-section" data-section-panel="browse">
+    <div class="section-heading">
+        <div>
+            <h2>Full Book Catalog</h2>
+            <p>Browse all titles, covers, categories, and live copy counts.</p>
+        </div>
+        <div class="catalog-toolbar">
+            <div class="catalog-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="catalogBookSearch" placeholder="Search title, author, category..." autocomplete="off" />
+            </div>
+            <a href="#dashboard" class="view-all" data-section="dashboard">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="table-container catalog-table-container">
+        <table class="catalog-table" id="fullCatalogTable">
+            <thead>
+                <tr>
+                    <th>Cover</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Available / Total</th>
+                    <th>Request Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (catalogBooks.Count == 0)
+                {
+                    <tr><td colspan="6">No books found in the catalog.</td></tr>
+                }
+                else
+                {
+                    foreach (var book in catalogBooks)
+                    {
+                        string coverSrc = string.IsNullOrWhiteSpace(book.CoverImageUrl) ? defaultCover : book.CoverImageUrl;
+                        string category = FormatCategory(book.Category);
+                        <tr class="searchable-row searchable-card">
+                            <td>
+                                <img src="@coverSrc" alt="@book.Title" class="catalog-table-cover" width="44" height="58"
+                                     loading="lazy" data-fallback="@defaultCover" />
+                            </td>
+                            <td class="book-title-cell">@book.Title</td>
+                            <td>@book.Author</td>
+                            <td>@category</td>
+                            <td class="stock-cell">@book.AvailableCopies / @book.TotalCopies</td>
+                            <td>
+                                @if (book.AvailableCopies > 0)
+                                {
+                                    <form asp-action="RequestBook" method="post" class="inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="bookId" value="@book.BookId" />
+                                        <input type="date" name="preferredDueDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@DateTime.Today.AddDays(14).ToString("yyyy-MM-dd")" required />
+                                        <button type="submit" class="btn btn-sm btn-primary">Request</button>
+                                    </form>
+                                }
+                                else { <span class="muted-note">Unavailable</span> }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+ </div>
+
+<div class="student-section" data-section-panel="requests">
+    <div class="section-heading">
+        <div><h2>My Requests</h2><p>Track pending, approved, and rejected book requests.</p></div>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead><tr><th>Book</th><th>Requested</th><th>Preferred Due Date</th><th>Final Due Date</th><th>Status</th><th>Admin Remarks</th></tr></thead>
+            <tbody>
+                @if (Model?.BookRequests?.Count > 0)
+                {
+                    foreach (var request in Model.BookRequests.OrderByDescending(r => r.RequestDate))
+                    {
+                        <tr><td>@request.BookTitle</td><td>@request.RequestDate.ToString("dd MMM yyyy")</td><td>@request.PreferredDueDate.ToString("dd MMM yyyy")</td><td>@(request.FinalDueDate?.ToString("dd MMM yyyy") ?? "—")</td><td><span class="status">@request.Status</span></td><td>@(request.AdminRemarks ?? "—")</td></tr>
+                    }
+                }
+                else { <tr><td colspan="6">No book requests submitted.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="student-section" data-section-panel="account">
+    <div class="section-heading">
+        <div>
+            <h2>Account</h2>
+            <p>View your student account information.</p>
+        </div>
+    </div>
+
+    <div class="account-grid">
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Profile Information</h2>
+                <i class="fa-solid fa-user-circle"></i>
+            </div>
+            <div class="account-row"><span>Name</span><strong>@studentName</strong></div>
+            <div class="account-row"><span>Student ID</span><strong>#@studentId</strong></div>
+            <div class="account-row"><span>Role</span><strong>Student</strong></div>
+        </div>
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Account Summary</h2>
+                <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div class="account-row"><span>Issued books</span><strong>@issuedBooks.Count</strong></div>
+            <div class="account-row"><span>Overdue books</span><strong>@overdueCount</strong></div>
+            <div class="account-row"><span>Pending fine</span><strong>&#8377;@pendingFine.ToString("N2")</strong></div>
+        </div>
+    </div>
+</div>
+
+<div class="student-section" data-section-panel="library">
+    <div class="section-heading">
+        <div>
+            <h2>Book Status</h2>
+            <p>Books currently issued to Student ID #@studentId (due dates set by admin).</p>
+        </div>
+    </div>
+
+    <div class="book-status-panel">
+        <h2>My Book Requests</h2>
+        @{
+            var requestGroups = new[]
+            {
+                new { Title = "Pending Requests", Key = "Pending", Requests = (Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>()).Where(r => string.Equals(r.Status, "Pending", StringComparison.OrdinalIgnoreCase)).ToList() },
+                new { Title = "Approved Requests", Key = "Approved", Requests = (Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>()).Where(r => string.Equals(r.Status, "Approved", StringComparison.OrdinalIgnoreCase)).ToList() },
+                new { Title = "Rejected Requests", Key = "Rejected", Requests = (Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>()).Where(r => string.Equals(r.Status, "Rejected", StringComparison.OrdinalIgnoreCase)).ToList() },
+                new { Title = "Returned Requests", Key = "Returned", Requests = (Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>()).Where(r => string.Equals(r.Status, "Returned", StringComparison.OrdinalIgnoreCase)).ToList() }
+            };
+        }
+
+        @foreach (var group in requestGroups)
+        {
+            bool expanded = group.Key == "Approved" && group.Requests.Count > 0;
+            <section class="request-accordion @(expanded ? "is-expanded" : "")" data-request-accordion>
+                <button type="button" class="request-accordion-toggle" data-request-toggle aria-expanded="@(expanded.ToString().ToLowerInvariant())">
+                    <span>@group.Title</span><span class="request-accordion-icon">@(expanded ? "−" : "+")</span>
+                </button>
+                <div class="request-accordion-content">
+                    @if (group.Requests.Count == 0)
+                    {
+                        <p class="empty-request-message">No @group.Key.ToLowerInvariant() requests.</p>
+                    }
+                    else
+                    {
+                        <div class="request-table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Book Name</th><th>Author</th><th>Issued Date</th>
+                                        <th>Requested Due Date</th><th>Approved Due Date</th><th>Status</th><th>Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var request in group.Requests.OrderByDescending(r => r.RequestDate))
+                                    {
+                                        string author = catalogBooks.FirstOrDefault(b => b.BookId == request.BookId)?.Author ?? "—";
+                                        string statusClass = group.Key == "Approved" ? "approved-status" : group.Key == "Rejected" ? "rejected-status" : group.Key == "Pending" ? "pending-status" : "returned-status";
+                                        <tr class="searchable-row">
+                                            <td>@request.BookTitle</td><td>@author</td>
+                                            <td>@(request.IssueDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                            <td>@request.PreferredDueDate.ToString("dd MMM yyyy")</td>
+                                            <td>@(request.FinalDueDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                            <td><span class="status @statusClass">@request.Status</span></td>
+                                            <td>@(request.AdminRemarks ?? "—")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>
+
+<p id="noBooksMessage" class="no-results" hidden>No matching books found.</p>

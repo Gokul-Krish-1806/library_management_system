@@ -1,0 +1,329 @@
+﻿@model LibraryManagementPortal.ViewModels.AdminDashboardViewModel
+@using System.Linq
+
+@{
+    Layout = "_AdminLayout";
+    string activeTab = (ViewBag.ActiveTab as string ?? "dashboard").ToLowerInvariant();
+    if (activeTab == "access")
+    {
+        activeTab = "dashboard";
+    }
+
+    ViewData["Title"] = activeTab switch
+    {
+        "requests" => "Book Requests",
+        "books" => "Book Management",
+        "fines" => "Fines",
+        _ => "Admin Dashboard"
+    };
+
+    var books = Model?.Books ?? Enumerable.Empty<dynamic>();
+    var activeIssues = Model?.ActiveIssues ?? Enumerable.Empty<dynamic>();
+    var fines = Model?.Fines ?? Enumerable.Empty<dynamic>();
+}
+
+<section class="kpi-grid" aria-label="Summary metrics">
+    <article class="kpi-card">
+        <span class="kpi-label">Total Books</span>
+        <strong class="kpi-value">@(Model?.TotalBooks ?? 0)</strong>
+    </article>
+    <article class="kpi-card">
+        <span class="kpi-label">Total Students</span>
+        <strong class="kpi-value">@(Model?.TotalStudents ?? 0)</strong>
+    </article>
+    <article class="kpi-card">
+        <span class="kpi-label">Issued Books</span>
+        <strong class="kpi-value">@(Model?.IssuedBooks ?? 0)</strong>
+    </article>
+    <article class="kpi-card">
+        <span class="kpi-label">Overdue Books</span>
+        <strong class="kpi-value text-danger">@(Model?.OverdueBooks ?? 0)</strong>
+    </article>
+    <article class="kpi-card">
+        <span class="kpi-label">Pending Fines</span>
+        <strong class="kpi-value">&#8377;@((Model?.PendingFines ?? 0m).ToString("N2"))</strong>
+    </article>
+    <article class="kpi-card">
+        <span class="kpi-label">Monthly Fines</span>
+        <strong class="kpi-value text-success">&#8377;@((Model?.MonthlyFineCollected ?? 0m).ToString("N2"))</strong>
+    </article>
+</section>
+
+<section class="panel @(activeTab == "requests" ? "is-visible" : "")" data-panel="requests">
+    <div class="card">
+        <div class="card-head">
+            <h2>Book Requests</h2>
+            <label class="table-filter">
+                <span class="visually-hidden">Filter requests by status</span>
+                <select id="requestStatusFilter" aria-label="Filter requests by status">
+                    <option value="">All statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                    <option value="Returned">Returned</option>
+                </select>
+            </label>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table searchable-table" id="bookRequestsTable">
+                    <thead><tr><th>Student</th><th>Book</th><th>Request Date</th><th>Preferred Due Date</th><th>Returned Date</th><th>Status</th><th>Decision</th></tr></thead>
+                <tbody>
+                    @foreach (var request in Model?.BookRequests ?? Enumerable.Empty<LibraryManagementPortal.ViewModels.BookRequestViewModel>())
+                    {
+                        <tr>
+                            <td>@request.StudentName (#@request.StudentUserId)</td>
+                            <td>@request.BookTitle</td>
+                            <td>@DateTime.Today.ToString("dd MMM yyyy")</td>
+                            <td>@request.PreferredDueDate.ToString("yyyy-MM-dd")</td>
+                            <td>@(request.ReturnDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+                            <td>
+                                <span class="badge @(request.Status == "Approved" ? "badge-success" : request.Status == "Rejected" ? "badge-danger" : request.Status == "Returned" ? "badge-info" : "badge-warning")">@request.Status</span>
+                            </td>
+                            <td>
+                                @if (request.Status == "Pending")
+                                {
+                                    <div class="request-decision">
+                                        <form asp-action="ApproveBookRequest" method="post" class="inline-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="requestId" value="@request.RequestId" />
+                                            <input type="date" name="dueDate" value="@(request.PreferredDueDate < DateTime.Today ? DateTime.Today : request.PreferredDueDate).ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                            <button class="btn btn-sm btn-success" type="submit">Approve</button>
+                                        </form>
+                                        <form asp-action="RejectBookRequest" method="post" class="inline-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="requestId" value="@request.RequestId" />
+                                            <button class="btn btn-sm btn-danger" type="submit">Reject</button>
+                                        </form>
+                                    </div>
+                                }
+                                else if (request.Status == "Approved")
+                                {
+                                    <form asp-action="ReturnBookRequest" method="post" class="inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="requestId" value="@request.RequestId" />
+                                        <button class="btn btn-sm btn-warning" type="submit">Return</button>
+                                    </form>
+                                }
+                                else if (request.Status == "Returned")
+                                {
+                                    <span class="muted">Completed</span>
+                                }
+                                else
+                                {
+                                    <span class="muted">@(request.AdminRemarks ?? "—")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="panel @(activeTab == "dashboard" ? "is-visible" : "")" data-panel="dashboard">
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-head">
+                <h2>Recent Active Issues</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Student</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in activeIssues.Take(5))
+                        {
+                            <tr>
+                                <td>@item.BookTitle</td>
+                                <td>@item.StudentName</td>
+                                <td>@(((DateTime)item.DueDate).ToString("yyyy-MM-dd"))</td>
+                                <td>
+                                    <span class="badge @(item.Status == "Overdue" ? "badge-danger" : "badge-info")">@item.Status</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <h2>Fine Summary</h2>
+                <button type="button" class="link-btn" data-jump-tab="fines">View report</button>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fine in fines.Take(5))
+                        {
+                            <tr>
+                                <td>@fine.StudentName</td>
+                                <td>&#8377;@(((decimal)fine.Amount).ToString("N2"))</td>
+                                <td>
+                                    <span class="badge @(fine.IsPaid ? "badge-success" : "badge-warning")">
+                                        @(fine.IsPaid ? "Paid" : "Pending")
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="panel @(activeTab == "books" ? "is-visible" : "")" data-panel="books">
+    <div class="card">
+        <div class="card-head">
+            <h2>Add New Book</h2>
+        </div>
+        <form asp-action="CreateBook" method="post" enctype="multipart/form-data" class="form-grid">
+            @Html.AntiForgeryToken()
+            <input type="text" name="Title" placeholder="Book title" required />
+            <input type="text" name="Author" placeholder="Author name" required />
+            <input type="text" name="Category" placeholder="Category" required />
+            <input type="number" name="TotalQuantity" min="1" value="1" placeholder="Quantity" required />
+            <input type="file" name="coverImage" accept=".jpg,.jpeg,.png,.webp" aria-label="Book cover image" />
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Add Book
+            </button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2>Catalog</h2>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table searchable-table">
+                <thead>
+                    <tr>
+                        <th>Cover</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Available / Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var book in books)
+                    {
+                        <tr>
+                            <td>
+                                <img src="@(string.IsNullOrWhiteSpace((string?)book.CoverImageUrl) ? Url.Content("~/images/default-book.png") : (string)book.CoverImageUrl)"
+                                     alt="@book.Title"
+                                     width="42"
+                                     height="58"
+                                     style="object-fit:cover;border-radius:4px;" />
+                            </td>
+                            <td>@book.Title</td>
+                            <td>@book.Author</td>
+                            <td>@book.Category</td>
+                            <td>@book.AvailableQuantity / @book.TotalQuantity</td>
+                            <td class="actions-cell">
+                                <button type="button"
+                                        class="btn btn-sm btn-secondary edit-book-btn"
+                                        data-id="@book.BookId"
+                                        data-title="@book.Title"
+                                        data-author="@book.Author"
+                                        data-category="@book.Category"
+                                        data-quantity="@book.TotalQuantity"
+                                        data-cover="@book.CoverImageUrl">
+                                    Edit
+                                </button>
+
+                                <form asp-action="SaveBookCoverImage" method="post" enctype="multipart/form-data" class="inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookId" value="@book.BookId" />
+                                    <input type="file" name="coverImage" accept=".jpg,.jpeg,.png,.webp" required />
+                                    <button type="submit" class="btn btn-sm btn-primary">Cover</button>
+                                </form>
+
+                                <form asp-controller="Admin"
+                                      asp-action="DeleteBook"
+                                      method="post"
+                                      class="inline-form"
+                                      data-http-method="DELETE"
+                                      data-confirm="Delete '@book.Title'?">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookId" value="@book.BookId" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="panel @(activeTab == "fines" ? "is-visible" : "")" data-panel="fines">
+    <div class="card">
+        <div class="card-head">
+            <h2>Fines &amp; Monthly Report</h2>
+            <button type="button" class="btn btn-sm btn-secondary" id="printReportBtn">
+                <i class="bi bi-printer"></i> Print Report
+            </button>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table searchable-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Book</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fine in fines)
+                    {
+                        <tr>
+                            <td>@fine.StudentName</td>
+                            <td>@fine.BookTitle</td>
+                            <td>&#8377;@(((decimal)fine.Amount).ToString("N2"))</td>
+                            <td>
+                                <span class="badge @(fine.IsPaid ? "badge-success" : "badge-warning")">
+                                    @(fine.IsPaid ? $"Paid ({((DateTime?)fine.PaidDate)?.ToString("yyyy-MM-dd")})" : "Pending")
+                                </span>
+                            </td>
+                            <td>
+                                @if (!fine.IsPaid)
+                                {
+                                    <form asp-action="MarkFinePaid" method="post" class="inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="fineId" value="@fine.FineId" />
+                                        <button type="submit" class="btn btn-sm btn-success">Mark Paid</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="muted">Settled</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

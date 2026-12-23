@@ -1,0 +1,278 @@
+﻿@model LibraryManagementPortal.ViewModels.RegistrationViewModel
+
+@{
+    ViewData["Title"] = "Create Admin";
+    Layout = null;
+    var selectedCity = ViewBag.SelectedCity as string ?? Model?.City ?? "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Nest - Create Admin</title>
+
+    <link rel="stylesheet" href="~/css/register.css" asp-append-version="true">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body>
+
+    <div class="register-container">
+
+        <div class="register-card">
+
+            <div class="logo">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+
+            <h1>Book Nest</h1>
+            <p class="subtitle">Create Administrator Account</p>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="success-message">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            <form asp-controller="Account"
+                  asp-action="CreateAdmin"
+                  method="post"
+                  id="registerForm">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All" class="validation-summary"></div>
+
+                <h3 class="section-title">Personal Information</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="FirstName">First Name</label>
+                        <input asp-for="FirstName" placeholder="Enter first name">
+                        <span asp-validation-for="FirstName" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="LastName">Last Name</label>
+                        <input asp-for="LastName" placeholder="Enter last name">
+                        <span asp-validation-for="LastName" class="error-message"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="DateOfBirth">Date of Birth</label>
+                        <input asp-for="DateOfBirth"
+                               type="date"
+                               id="DateOfBirth"
+                               max="@DateTime.Today.ToString("yyyy-MM-dd")">
+                        <span asp-validation-for="DateOfBirth" class="error-message"></span>
+                        <small class="hint">Admin must be at least 18 years old.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <div class="gender-options">
+                            <label><input asp-for="Gender" type="radio" value="Male"> Male</label>
+                            <label><input asp-for="Gender" type="radio" value="Female"> Female</label>
+                            <label><input asp-for="Gender" type="radio" value="Other"> Other</label>
+                        </div>
+                        <span asp-validation-for="Gender" class="error-message"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="PhoneNumber">Phone Number</label>
+                        <input asp-for="PhoneNumber"
+                               type="tel"
+                               maxlength="10"
+                               placeholder="10-digit mobile number">
+                        <span asp-validation-for="PhoneNumber" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Email">Email Address</label>
+                        <input asp-for="Email"
+                               type="email"
+                               placeholder="example@gmail.com">
+                        <span asp-validation-for="Email" class="error-message"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Address">Address</label>
+                    <textarea asp-for="Address"
+                              rows="3"
+                              placeholder="Enter your address"></textarea>
+                    <span asp-validation-for="Address" class="error-message"></span>
+                </div>
+
+                <h3 class="section-title">Location Information</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="State">State</label>
+                        <select asp-for="State" id="State">
+                            <option value="">Select State</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Kerala">Kerala</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Andhra Pradesh">Andhra Pradesh</option>
+                            <option value="Telangana">Telangana</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Delhi">Delhi</option>
+                        </select>
+                        <span asp-validation-for="State" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="City">City</label>
+                        <select asp-for="City"
+                                id="City"
+                                data-selected-city="@selectedCity">
+                            <option value="">Select City</option>
+                        </select>
+                        <span asp-validation-for="City" class="error-message"></span>
+                    </div>
+                </div>
+
+                <h3 class="section-title">Admin Account Information</h3>
+
+                <div class="form-group">
+                    <label>Account Type</label>
+                    <input type="text" value="Administrator" readonly>
+                    <small class="hint">Admin role is assigned automatically.</small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Username">Username</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-person input-icon"></i>
+                        <input asp-for="Username"
+                               placeholder="Create username"
+                               autocomplete="username">
+                    </div>
+                    <span asp-validation-for="Username" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock input-icon"></i>
+                        <input asp-for="Password"
+                               type="password"
+                               id="Password"
+                               placeholder="Create password"
+                               autocomplete="new-password">
+                        <button type="button"
+                                class="toggle-password"
+                                data-target="Password"
+                                aria-label="Show password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="error-message"></span>
+                    <small class="hint">
+                        Minimum 8 characters, uppercase, lowercase, number and special character.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock input-icon"></i>
+                        <input asp-for="ConfirmPassword"
+                               type="password"
+                               id="ConfirmPassword"
+                               placeholder="Confirm password"
+                               autocomplete="new-password">
+                        <button type="button"
+                                class="toggle-password"
+                                data-target="ConfirmPassword"
+                                aria-label="Show confirm password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="error-message"></span>
+                </div>
+
+                <button type="submit" class="register-button">
+                    <i class="bi bi-person-plus"></i>
+                    Create Admin Account
+                </button>
+
+                <p class="login-text">
+                    <a asp-controller="Admin" asp-action="Index">
+                        Back to Admin Dashboard
+                    </a>
+                </p>
+
+            </form>
+
+        </div>
+
+        <p class="footer-text">
+            © 2026 Library Management Portal
+        </p>
+
+    </div>
+
+    <script src="~/js/register.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const form = document.getElementById("registerForm");
+            const stateSelect = document.getElementById("State");
+            const citySelect = document.getElementById("City");
+            const selectedCity = citySelect?.dataset.selectedCity || "";
+
+            async function loadCities(stateName, cityToSelect) {
+                if (!citySelect) return;
+                citySelect.innerHTML = '<option value="">Select City</option>';
+                if (!stateName) {
+                    citySelect.disabled = true;
+                    return;
+                }
+
+                citySelect.disabled = false;
+                try {
+                    const res = await fetch(`/Account/GetCities?stateName=${encodeURIComponent(stateName)}`);
+                    if (!res.ok) return;
+                    const cities = await res.json();
+                    for (const city of cities) {
+                        const opt = document.createElement("option");
+                        opt.value = city;
+                        opt.textContent = city;
+                        if (cityToSelect && city.toLowerCase() === cityToSelect.toLowerCase()) {
+                            opt.selected = true;
+                        }
+                        citySelect.appendChild(opt);
+                    }
+                } catch {
+                    // Leave manual/existing options usable if fetch fails
+                }
+            }
+
+            if (stateSelect && citySelect) {
+                if (stateSelect.value) {
+                    loadCities(stateSelect.value, selectedCity);
+                }
+                stateSelect.addEventListener("change", function () {
+                    loadCities(this.value, "");
+                });
+            }
+
+            form?.addEventListener("submit", function () {
+                if (citySelect) {
+                    citySelect.disabled = false;
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>

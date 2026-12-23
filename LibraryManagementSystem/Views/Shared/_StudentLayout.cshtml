@@ -1,0 +1,101 @@
+﻿@using System.Security.Claims
+@{
+    string studentName = User.Identity?.Name ?? "Student";
+    string studentId = ViewBag.StudentUserId?.ToString()
+        ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
+        ?? "0";
+    bool hasAlert = ViewBag.HasStudentAlert is bool flag && flag;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] ?? "Student Dashboard") - Book Nest</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/student-dashboard.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="top-navbar">
+            <div class="nav-left">
+                <a asp-controller="Home" asp-action="Index" class="brand">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Book Nest</span>
+                </a>
+
+                <nav class="nav-links" aria-label="Student sections">
+                    <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                        <i class="fa-solid fa-house"></i><span>Dashboard</span>
+                    </a>
+                    <a href="#account" class="nav-item" data-section="account">
+                        <i class="fa-solid fa-user-circle"></i><span>Account</span>
+                    </a>
+                    <a href="#browse" class="nav-item" data-section="browse">
+                        <i class="fa-solid fa-book"></i><span>Browse Books</span>
+                    </a>
+                    <a href="#library" class="nav-item" data-section="library">
+                        <i class="fa-solid fa-book-open"></i><span>Book Status</span>
+                    </a>                    
+                </nav>
+            </div>
+
+            <div class="nav-right">
+                <button type="button" class="notification-btn" id="notificationBtn" title="Notifications" aria-label="Notifications">
+                    <i class="fa-solid fa-bell"></i>
+                    @if (hasAlert)
+                    {
+                        <span class="notification-dot"></span>
+                    }
+                </button>
+
+                <div class="student-menu" id="studentMenu">
+                    <button type="button"
+                            class="student-chip"
+                            id="studentMenuBtn"
+                            title="Student ID #@studentId"
+                            aria-expanded="false"
+                            aria-controls="studentMenuDropdown">
+                        <i class="fa-solid fa-user"></i>
+                        <span>@studentName (#@studentId)</span>
+                        <i class="fa-solid fa-chevron-down chevron"></i>
+                    </button>
+
+                    <div class="student-dropdown" id="studentMenuDropdown" role="menu">
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="dropdown-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="dropdown-item danger" role="menuitem">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                <span>Logout</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section class="content">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+                }
+
+                @RenderBody()
+            </section>
+        </main>
+
+        <footer class="student-footer">
+            <span>Library Management Portal &copy; @DateTime.Now.Year</span>
+        </footer>
+    </div>
+
+    <script src="~/js/student-dashboard.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

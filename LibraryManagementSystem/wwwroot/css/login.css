@@ -1,0 +1,270 @@
+﻿
+/* GLOBAL RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* BODY */
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e8efff, #f5f7fb);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* LOGIN CONTAINER */
+
+.login-container {
+    width: 100%;
+    max-width: 440px;
+    padding: 20px;
+}
+
+/* LOGIN CARD */
+
+.login-card {
+    background: white;
+    padding: 40px 35px;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.09);
+}
+
+/* LOGO */
+
+.logo {
+    width: 65px;
+    height: 65px;
+    background: #e9efff;
+    color: #3156b8;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 15px;
+    font-size: 30px;
+}
+
+/* HEADING */
+
+h1 {
+    text-align: center;
+    font-size: 27px;
+    color: #202b45;
+}
+
+/* SUBTITLE */
+
+.subtitle {
+    text-align: center;
+    color: #7b8497;
+    font-size: 13px;
+    margin: 10px 0 30px;
+}
+
+/* FORM GROUP */
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #344054;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+/* INPUT WRAPPER */
+
+.input-wrapper {
+    position: relative;
+}
+
+    /* INPUT */
+
+    .input-wrapper input {
+        width: 100%;
+        height: 48px;
+        padding: 0 45px;
+        border: 1.5px solid #dce1ea;
+        border-radius: 8px;
+        outline: none;
+        font-size: 14px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+        /* INPUT FOCUS */
+
+        .input-wrapper input:focus {
+            border-color: #3156b8;
+            box-shadow: 0 0 0 3px rgba(49, 86, 184, 0.10);
+        }
+
+        /* INVALID INPUT */
+
+        .input-wrapper input.input-validation-error {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.08);
+        }
+
+/* ICON */
+
+.input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8792a8;
+    font-size: 17px;
+    pointer-events: none;
+}
+
+/* PASSWORD TOGGLE */
+
+.toggle-password {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #8792a8;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+    .toggle-password:hover {
+        color: #3156b8;
+    }
+
+/* ERROR MESSAGE */
+
+.error-message {
+    display: block;
+    min-height: 17px;
+    margin-top: 5px;
+    color: #dc3545;
+    font-size: 12px;
+}
+
+/* VALIDATION SUMMARY */
+
+.validation-summary {
+    color: #dc3545;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+    .validation-summary:empty {
+        display: none;
+    }
+
+    .validation-summary ul {
+        padding-left: 20px;
+    }
+
+/* OPTIONS */
+
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin: 15px 0 25px;
+}
+
+/* REMEMBER ME */
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #596579;
+    cursor: pointer;
+}
+
+    .remember input {
+        accent-color: #3156b8;
+    }
+
+/* LINKS */
+
+.options a,
+.register-text a {
+    color: #3156b8;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+    .options a:hover,
+    .register-text a:hover {
+        text-decoration: underline;
+    }
+
+/* LOGIN BUTTON */
+
+.login-button {
+    width: 100%;
+    height: 49px;
+    border: none;
+    border-radius: 8px;
+    background: #3156b8;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .login-button:hover {
+        background: #244397;
+    }
+
+/* REGISTER TEXT */
+
+.register-text {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 13px;
+    color: #727c90;
+}
+
+/* FOOTER */
+
+.footer-text {
+    text-align: center;
+    margin-top: 22px;
+    color: #8992a4;
+    font-size: 12px;
+}
+
+/* SUCCESS MESSAGE */
+
+.success-message {
+    padding: 12px;
+    margin-bottom: 18px;
+    background: #e7f6ec;
+    color: #198754;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 480px) {
+
+    .login-card {
+        padding: 30px 22px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+}

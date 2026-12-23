@@ -1,0 +1,409 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Navbar -->
+<header class="navbar">
+    <div class="container nav-inner">
+
+        <a asp-controller="Home" asp-action="Index" class="brand">
+            <i class="bi bi-book-half"></i>
+            <span>Book Nest</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#portals">Portals</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a asp-controller="Account"
+               asp-action="Login"
+               class="btn btn-ghost-dark">
+                Login
+            </a>
+
+            <a asp-controller="Account"
+               asp-action="Register"
+               class="btn btn-primary">
+                Student Register
+            </a>
+        </div>
+
+    </div>
+</header>
+
+<!-- Main Content -->
+<main>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-grid">
+
+            <div class="hero-content">
+
+                <span class="pill">
+                    <i class="bi bi-stars"></i>
+                    Smart Library Management System
+                </span>
+
+                <h1>
+                    Manage Books, Issues, Returns & Fines in One Place
+                </h1>
+
+                <p class="hero-sub">
+                    A fast, role-based portal for students and library administrators.
+                    Browse live book availability, track due dates, and stay on top
+                    of overdue fines effortlessly.
+                </p>
+
+                <div class="hero-cta">
+
+                    <a asp-controller="Account"
+                       asp-action="Login"
+                       class="btn btn-primary btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        Sign In to Portal
+                    </a>
+
+                    <a href="#features"
+                       class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-grid"></i>
+                        Explore Features
+                    </a>
+
+                </div>
+
+                <div class="hero-trust">
+                    <div>
+                        <i class="bi bi-shield-check"></i>
+                        Role-based access
+                    </div>
+
+                    <div>
+                        <i class="bi bi-clock-history"></i>
+                        Live due-date tracking
+                    </div>
+
+                    <div>
+                        <i class="bi bi-receipt"></i>
+                        Automated fine sync
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Hero Preview Card -->
+            <div class="hero-card" aria-hidden="true">
+
+                <div class="mock-header">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+
+                    <span class="mock-title">Portal Overview</span>
+                </div>
+
+                <div class="mock-kpis">
+
+                    <div class="mock-kpi">
+                        <small>Catalog</small>
+                        <strong>Live Titles</strong>
+                    </div>
+
+                    <div class="mock-kpi">
+                        <small>Circulation</small>
+                        <strong>Issue & Return</strong>
+                    </div>
+
+                    <div class="mock-kpi">
+                        <small>Due Dates</small>
+                        <strong>Auto Overdue</strong>
+                    </div>
+
+                    <div class="mock-kpi accent">
+                        <small>Fines</small>
+                        <strong>Clear & Paid</strong>
+                    </div>
+
+                </div>
+
+                <div class="mock-bar-list">
+
+                    <div class="mock-row">
+                        <i class="bi bi-journal-bookmark"></i>
+                        <span>Browse available books & cover previews</span>
+                        <span class="badge-mini info">Live</span>
+                    </div>
+
+                    <div class="mock-row">
+                        <i class="bi bi-calendar-check"></i>
+                        <span>Admin-assigned due dates & extensions</span>
+                        <span class="badge-mini success">Synced</span>
+                    </div>
+
+                    <div class="mock-row">
+                        <i class="bi bi-cash-coin"></i>
+                        <span>Instant fine settlement tracking</span>
+                        <span class="badge-mini warning">Active</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+
+        <div class="container">
+
+            <div class="section-head">
+                <h2>Everything You Need to Run a Modern Library</h2>
+
+                <p>
+                    Built with separate, focused workflows for both students
+                    and administrators.
+                </p>
+            </div>
+
+            <div class="feature-grid">
+
+                <article class="feature-card">
+
+                    <div class="icon-wrap blue">
+                        <i class="bi bi-journals"></i>
+                    </div>
+
+                    <h3>Catalog & Cover Management</h3>
+
+                    <p>
+                        Add, edit, and remove books with live stock counts
+                        and cover image previews.
+                    </p>
+
+                </article>
+
+                <article class="feature-card">
+
+                    <div class="icon-wrap green">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </div>
+
+                    <h3>Issue & Return Tracking</h3>
+
+                    <p>
+                        Issue books to students by ID, set or extend due dates,
+                        and process returns cleanly.
+                    </p>
+
+                </article>
+
+                <article class="feature-card">
+
+                    <div class="icon-wrap amber">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+
+                    <h3>Automated Overdue Fines</h3>
+
+                    <p>
+                        Overdue fines calculate automatically and clear on
+                        the student dashboard once marked paid.
+                    </p>
+
+                </article>
+
+                <article class="feature-card">
+
+                    <div class="icon-wrap purple">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <h3>Fast Search & Filtering</h3>
+
+                    <p>
+                        Filter active issues, students, books, and fine
+                        records instantly without page reloads.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Role Portals Section -->
+    <section id="portals" class="section section-alt">
+
+        <div class="container">
+
+            <div class="section-head">
+                <h2>Choose Your Portal</h2>
+
+                <p>
+                    Sign in with your account to access your personalized workspace.
+                </p>
+            </div>
+
+            <div class="portal-grid">
+
+                <!-- Student Portal -->
+                <article class="portal-card">
+
+                    <div class="portal-icon student">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+
+                    <h3>Student Portal</h3>
+
+                    <ul>
+                        <li>
+                            <i class="bi bi-check2"></i>
+                            View your issued books & due dates
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check2"></i>
+                            Browse live catalog availability
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check2"></i>
+                            Check pending overdue fines
+                        </li>
+                    </ul>
+
+                    <a asp-controller="Account"
+                       asp-action="Login"
+                       class="btn btn-primary btn-block">
+                        Student Login
+                    </a>
+
+                </article>
+
+                <!-- Admin Portal -->
+                <article class="portal-card dark">
+
+                    <div class="portal-icon admin">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+
+                    <h3>Admin Console</h3>
+
+                    <ul>
+                        <li>
+                            <i class="bi bi-check2"></i>
+                            Manage books, quantities & covers
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check2"></i>
+                            Issue books, set due dates & process returns
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check2"></i>
+                            Mark fines paid & print monthly reports
+                        </li>
+                    </ul>
+
+                    <a asp-controller="Account"
+                       asp-action="Login"
+                       class="btn btn-light btn-block">
+                        Admin Login
+                    </a>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="section">
+
+        <div class="container">
+
+            <div class="section-head">
+                <h2>How It Works</h2>
+
+                <p>
+                    Simple three-step workflow from borrowing to fine settlement.
+                </p>
+            </div>
+
+            <div class="steps-grid">
+
+                <div class="step-card">
+
+                    <span class="step-num">01</span>
+
+                    <h3>Browse & Issue</h3>
+
+                    <p>
+                        Students browse available titles while admins issue
+                        books using the Student User ID.
+                    </p>
+
+                </div>
+
+                <div class="step-card">
+
+                    <span class="step-num">02</span>
+
+                    <h3>Track Due Dates</h3>
+
+                    <p>
+                        Both dashboards display live issue statuses and flag
+                        overdue books automatically.
+                    </p>
+
+                </div>
+
+                <div class="step-card">
+
+                    <span class="step-num">03</span>
+
+                    <h3>Return & Settle Fines</h3>
+
+                    <p>
+                        Admins mark books returned and fines as paid,
+                        immediately updating student balances.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+
+    <div class="container footer-inner">
+
+        <div class="brand footer-brand">
+            <i class="bi bi-book-half"></i>
+            <span>Book Nest</span>
+        </div>
+
+        <p class="footer-copy">
+            © @DateTime.Now.Year Library Management Portal.
+            Built with ASP.NET Core.
+        </p>
+
+    </div>
+
+</footer>

@@ -1,0 +1,405 @@
+﻿using System;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Threading.Tasks;
+using Microsoft.Data.SqlClient;
+using LibraryManagementPortal.Data;
+using LibraryManagementPortal.Interfaces;
+using LibraryManagementPortal.Models;
+using LibraryManagementPortal.ViewModels;
+
+namespace LibraryManagementPortal.Repositories
+{
+    public class AdminRepository : IAdminRepository
+    {
+        private readonly DbConnection _dbConnection;
+
+        public AdminRepository(DbConnection dbConnection)
+        {
+            _dbConnection = dbConnection;
+        }
+
+        public async Task ReturnBookRequestAsync(int requestId)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_ReturnBookRequest", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@RequestId", SqlDbType.Int).Value = requestId;
+
+            try
+            {
+                await cmd.ExecuteNonQueryAsync();
+            }
+            catch (SqlException ex) when (ex.Number == 50033)
+            {
+                throw new InvalidOperationException(ex.Message, ex);
+            }
+        }
+
+        public async Task<AdminAccount?> GetAdminByUsernameAsync(string username)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_GetByUsername", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@Username", SqlDbType.VarChar, 100).Value = username;
+
+            await using SqlDataReader r = await cmd.ExecuteReaderAsync();
+            if (!await r.ReadAsync()) return null;
+
+            return new AdminAccount
+            {
+                AdminId = Convert.ToInt32(r["AdminId"]),
+                FirstName = r["FirstName"].ToString() ?? "",
+                LastName = r["LastName"].ToString() ?? "",
+                Email = r["Email"].ToString() ?? "",
+                Username = r["Username"].ToString() ?? "",
+                PasswordHash = r["PasswordHash"].ToString() ?? "",
+                Role = r["Role"].ToString() ?? "Admin",
+                IsActive = Convert.ToBoolean(r["IsActive"])
+            };
+        }
+
+        public async Task UpdateAdminPasswordHashAsync(int adminId, string passwordHash)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_UpdatePasswordHash", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@AdminId", SqlDbType.Int).Value = adminId;
+            cmd.Parameters.Add("@PasswordHash", SqlDbType.VarChar, 500).Value = passwordHash;
+
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        public async Task<AdminDashboardViewModel> GetDashboardAsync()
+        {
+            var vm = new AdminDashboardViewModel();
+
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_GetDashboardData", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            await using SqlDataReader r = await cmd.ExecuteReaderAsync();
+
+            if (await r.ReadAsync())
+            {
+                vm.TotalBooks = Convert.ToInt32(r["TotalBooks"]);
+                vm.TotalStudents = Convert.ToInt32(r["TotalStudents"]);
+                vm.IssuedBooks = Convert.ToInt32(r["IssuedBooks"]);
+                vm.OverdueBooks = Convert.ToInt32(r["OverdueBooks"]);
+                vm.PendingFines = Convert.ToDecimal(r["PendingFines"]);
+                vm.MonthlyFineCollected = Convert.ToDecimal(r["MonthlyFineCollected"]);
+            }
+
+            if (await r.NextResultAsync())
+            {
+                while (await r.ReadAsync())
+                    vm.Books.Add(MapBookItem(r));
+            }
+
+            if (await r.NextResultAsync())
+            {
+                while (await r.ReadAsync())
+                {
+                    vm.ActiveIssues.Add(new IssueRecordViewModel
+                    {
+                        IssueId = Convert.ToInt32(r["IssueId"]),
+                        BookId = Convert.ToInt32(r["BookId"]),
+                        BookTitle = r["BookTitle"].ToString() ?? "",
+                        StudentUserId = Convert.ToInt32(r["StudentUserId"]),
+                        StudentName = r["StudentName"].ToString() ?? "",
+                        IssueDate = Convert.ToDateTime(r["IssueDate"]),
+                        DueDate = Convert.ToDateTime(r["DueDate"]),
+                        ReturnDate = r["ReturnDate"] == DBNull.Value ? null : Convert.ToDateTime(r["ReturnDate"]),
+                        Status = r["Status"].ToString() ?? "Issued"
+                    });
+                }
+            }
+
+            if (await r.NextResultAsync())
+            {
+                while (await r.ReadAsync())
+                {
+                    vm.Fines.Add(new FineReportViewModel
+                    {
+                        FineId = Convert.ToInt32(r["FineId"]),
+                        IssueId = Convert.ToInt32(r["IssueId"]),
+                        StudentName = r["StudentName"].ToString() ?? "",
+                        BookTitle = r["BookTitle"].ToString() ?? "",
+                        Amount = Convert.ToDecimal(r["Amount"]),
+                        IsPaid = Convert.ToBoolean(r["IsPaid"]),
+                        PaidDate = r["PaidAt"] == DBNull.Value ? null : Convert.ToDateTime(r["PaidAt"])
+                    });
+                }
+
+            }
+
+            vm.BookRequests.AddRange(await GetBookRequestsAsync());
+            return vm;
+        }
+
+        private async Task<List<BookRequestViewModel>> GetBookRequestsAsync()
+        {
+            var requests = new List<BookRequestViewModel>();
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_GetBookRequests", conn) { CommandType = CommandType.StoredProcedure };
+            await using SqlDataReader r = await cmd.ExecuteReaderAsync();
+            int returnDateOrdinal = -1;
+            try
+            {
+                returnDateOrdinal = r.GetOrdinal("ReturnDate");
+            }
+            catch (IndexOutOfRangeException)
+            {
+            }
+
+            while (await r.ReadAsync())
+                requests.Add(new BookRequestViewModel { RequestId = Convert.ToInt32(r["RequestId"]), BookId = Convert.ToInt32(r["BookId"]), BookTitle = r["BookTitle"].ToString() ?? "", StudentUserId = Convert.ToInt32(r["StudentUserId"]), StudentName = r["StudentName"].ToString() ?? "", RequestDate = Convert.ToDateTime(r["RequestDate"]), PreferredDueDate = Convert.ToDateTime(r["PreferredDueDate"]), FinalDueDate = r["FinalDueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["FinalDueDate"]), IssueDate = r["IssueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["IssueDate"]), ReturnDate = returnDateOrdinal < 0 || r.IsDBNull(returnDateOrdinal) ? null : r.GetDateTime(returnDateOrdinal), Status = r["Status"].ToString() ?? "Pending", AdminRemarks = r["AdminRemarks"] == DBNull.Value ? null : r["AdminRemarks"].ToString() });
+            return requests;
+        }
+
+        public async Task<List<BookItemViewModel>> GetBooksAsync()
+        {
+            var dashboard = await GetDashboardAsync();
+            return dashboard.Books;
+        }
+
+        public async Task<BookFormViewModel?> GetBookByIdAsync(int bookId)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_GetBookById", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@BookId", SqlDbType.Int).Value = bookId;
+
+            await using SqlDataReader r = await cmd.ExecuteReaderAsync();
+            if (!await r.ReadAsync()) return null;
+
+            return new BookFormViewModel
+            {
+                BookId = Convert.ToInt32(r["BookId"]),
+                Title = r["Title"].ToString() ?? "",
+                Author = r["Author"].ToString() ?? "",
+                CoverImageUrl = r["CoverImageUrl"] == DBNull.Value ? null : r["CoverImageUrl"].ToString(),
+                Category = r["Category"].ToString() ?? "",
+                TotalQuantity = Convert.ToInt32(r["TotalQuantity"])
+            };
+        }
+
+        public async Task CreateBookAsync(BookFormViewModel model)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_CreateBook", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@Title", SqlDbType.NVarChar, 200).Value = model.Title.Trim();
+            cmd.Parameters.Add("@Author", SqlDbType.NVarChar, 150).Value = model.Author.Trim();
+            cmd.Parameters.Add("@Category", SqlDbType.NVarChar, 100).Value = model.Category?.Trim() ?? "General";
+            cmd.Parameters.Add("@TotalQuantity", SqlDbType.Int).Value = Math.Max(0, model.TotalQuantity);
+            cmd.Parameters.Add("@CoverImageUrl", SqlDbType.NVarChar, 300).Value =
+                string.IsNullOrWhiteSpace(model.CoverImageUrl) ? DBNull.Value : model.CoverImageUrl.Trim();
+
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        public async Task UpdateBookAsync(BookFormViewModel model)
+        {
+            string? coverUrl = model.CoverImageUrl;
+            if (string.IsNullOrWhiteSpace(coverUrl))
+            {
+                var existing = await GetBookByIdAsync(model.BookId);
+                coverUrl = existing?.CoverImageUrl;
+            }
+
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_UpdateBook", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@BookId", SqlDbType.Int).Value = model.BookId;
+            cmd.Parameters.Add("@Title", SqlDbType.NVarChar, 200).Value = model.Title.Trim();
+            cmd.Parameters.Add("@Author", SqlDbType.NVarChar, 150).Value = model.Author.Trim();
+            cmd.Parameters.Add("@Category", SqlDbType.NVarChar, 100).Value = model.Category?.Trim() ?? "General";
+            cmd.Parameters.Add("@TotalQuantity", SqlDbType.Int).Value = Math.Max(0, model.TotalQuantity);
+            cmd.Parameters.Add("@CoverImageUrl", SqlDbType.NVarChar, 300).Value =
+                string.IsNullOrWhiteSpace(coverUrl) ? DBNull.Value : coverUrl.Trim();
+
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        public async Task UpdateBookCoverImageAsync(int bookId, string coverImageUrl)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_UpdateBookCover", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@BookId", SqlDbType.Int).Value = bookId;
+            cmd.Parameters.Add("@CoverImageUrl", SqlDbType.NVarChar, 300).Value = coverImageUrl;
+
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        public async Task DeleteBookAsync(int bookId)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_DeleteBook", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@BookId", SqlDbType.Int).Value = bookId;
+
+            try
+            {
+                await cmd.ExecuteNonQueryAsync();
+            }
+            catch (SqlException ex) when (ex.Number == 50010)
+            {
+                throw new InvalidOperationException(ex.Message, ex);
+            }
+        }
+
+        public async Task IssueBookAsync(int bookId, int studentUserId, DateTime dueDate)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_IssueBook", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@BookId", SqlDbType.Int).Value = bookId;
+            cmd.Parameters.Add("@StudentUserId", SqlDbType.Int).Value = studentUserId;
+            cmd.Parameters.Add("@DueDate", SqlDbType.Date).Value = dueDate.Date;
+
+            try
+            {
+                await cmd.ExecuteNonQueryAsync();
+            }
+            catch (SqlException ex) when (ex.Number is 50019 or 50020 or 50021)
+            {
+                throw new InvalidOperationException(ex.Message, ex);
+            }
+        }
+
+        public async Task ReturnBookAsync(int issueId)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_ReturnBook", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@IssueId", SqlDbType.Int).Value = issueId;
+
+            try
+            {
+                await cmd.ExecuteNonQueryAsync();
+            }
+            catch (SqlException ex) when (ex.Number == 50022)
+            {
+                throw new InvalidOperationException(ex.Message, ex);
+            }
+        }
+
+        public async Task MarkFinePaidAsync(int fineId)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_MarkFinePaid", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@FineId", SqlDbType.Int).Value = fineId;
+
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        public async Task UpdateIssueDueDateAsync(int issueId, DateTime dueDate)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Admin_UpdateIssueDueDate", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@IssueId", SqlDbType.Int).Value = issueId;
+            cmd.Parameters.Add("@DueDate", SqlDbType.Date).Value = dueDate.Date;
+
+            try
+            {
+                await cmd.ExecuteNonQueryAsync();
+            }
+            catch (SqlException ex) when (ex.Number == 50023)
+            {
+                throw new InvalidOperationException(ex.Message, ex);
+            }
+        }
+
+        private static BookItemViewModel MapBookItem(SqlDataReader r) => new()
+        {
+            BookId = Convert.ToInt32(r["BookId"]),
+            Title = r["Title"].ToString() ?? "",
+            Author = r["Author"].ToString() ?? "",
+            CoverImageUrl = r["CoverImageUrl"] == DBNull.Value ? null : r["CoverImageUrl"].ToString(),
+            Category = r["Category"].ToString() ?? "",
+            TotalQuantity = Convert.ToInt32(r["TotalQuantity"]),
+            AvailableQuantity = Convert.ToInt32(r["AvailableQuantity"])
+        };
+
+        public async Task ApproveBookRequestAsync(int requestId, DateTime dueDate, string? remarks)
+        {
+            await ExecuteRequestDecisionAsync("dbo.Admin_ApproveBookRequest", requestId, dueDate, remarks);
+        }
+
+        public async Task RejectBookRequestAsync(int requestId, string? remarks)
+        {
+            await ExecuteRequestDecisionAsync("dbo.Admin_RejectBookRequest", requestId, null, remarks);
+        }
+
+        private async Task ExecuteRequestDecisionAsync(string procedure, int requestId, DateTime? dueDate, string? remarks)
+        {
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+            await using SqlCommand cmd = new SqlCommand(procedure, conn) { CommandType = CommandType.StoredProcedure };
+            cmd.Parameters.Add("@RequestId", SqlDbType.Int).Value = requestId;
+            cmd.Parameters.Add("@DueDate", SqlDbType.Date).Value = dueDate?.Date ?? (object)DBNull.Value;
+            cmd.Parameters.Add("@AdminRemarks", SqlDbType.NVarChar, 500).Value = string.IsNullOrWhiteSpace(remarks) ? DBNull.Value : remarks.Trim();
+            try { await cmd.ExecuteNonQueryAsync(); }
+            catch (SqlException ex) when (ex.Number is 50030 or 50031 or 50032 or 50034)
+            { throw new InvalidOperationException(ex.Message, ex); }
+        }
+    }
+}

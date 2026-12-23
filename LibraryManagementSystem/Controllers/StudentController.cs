@@ -1,0 +1,197 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using LibraryManagementPortal.Data;
+using LibraryManagementPortal.Interfaces;
+using LibraryManagementPortal.ViewModels;
+
+namespace LibraryManagementPortal.Controllers
+{
+    [Authorize(Roles = "Student")]
+    public class StudentController : Controller
+    {
+        private readonly DbConnection _dbConnection;
+        private readonly IUserRepository _userRepository;
+
+        public StudentController(DbConnection dbConnection, IUserRepository userRepository)
+        {
+            _dbConnection = dbConnection;
+            _userRepository = userRepository;
+        }
+
+        [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> Index()
+        {
+            Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
+            Response.Headers["Pragma"] = "no-cache";
+            Response.Headers["Expires"] = "0";
+
+            int userId = GetCurrentUserId();
+            var vm = await LoadPortalAsync(userId);
+            return View(vm);
+        }
+
+        private int GetCurrentUserId()
+        {
+            string? claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return int.TryParse(claim, out int id) ? id : 0;
+        }
+
+        private async Task<StudentPortalViewModel> LoadPortalAsync(int studentId)
+        {
+            var vm = new StudentPortalViewModel
+            {
+                StudentUserId = studentId
+            };
+
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            await using SqlCommand cmd = new SqlCommand("dbo.Student_GetPortalData", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.Add("@StudentUserId", SqlDbType.Int).Value = studentId;
+
+            await using SqlDataReader r = await cmd.ExecuteReaderAsync();
+
+            if (await r.ReadAsync())
+            {
+                int issuedOrd = GetOrdinalSafe(r, "IssuedCount");
+                int reservedOrd = GetOrdinalSafe(r, "ReservedCount");
+                int overdueOrd = GetOrdinalSafe(r, "OverdueCount");
+                int fineOrd = GetOrdinalSafe(r, "PendingFine");
+
+                vm.IssuedCount = issuedOrd >= 0 && !r.IsDBNull(issuedOrd) ? Convert.ToInt32(r.GetValue(issuedOrd)) : 0;
+                vm.ReservedCount = reservedOrd >= 0 && !r.IsDBNull(reservedOrd) ? Convert.ToInt32(r.GetValue(reservedOrd)) : 0;
+                vm.OverdueCount = overdueOrd >= 0 && !r.IsDBNull(overdueOrd) ? Convert.ToInt32(r.GetValue(overdueOrd)) : 0;
+                vm.PendingFine = fineOrd >= 0 && !r.IsDBNull(fineOrd) ? Math.Round(Convert.ToDecimal(r.GetValue(fineOrd)), 2) : 0m;
+            }
+
+            if (await r.NextResultAsync())
+            {
+                int bookIdOrd = GetOrdinalSafe(r, "BookId");
+                int titleOrd = GetOrdinalSafe(r, "Title");
+                int authorOrd = GetOrdinalSafe(r, "Author");
+                int categoryOrd = FirstExistingOrdinal(r, "Category", "CategoryName");
+                int coverOrd = FirstExistingOrdinal(r, "CoverImageUrl", "CoverImage");
+                int totalOrd = FirstExistingOrdinal(r, "TotalCopies", "TotalQuantity");
+                int availOrd = FirstExistingOrdinal(r, "AvailableCopies", "AvailableQuantity");
+
+                while (await r.ReadAsync())
+                {
+                    vm.CatalogBooks.Add(new StudentCatalogBookViewModel
+                    {
+                        BookId = bookIdOrd >= 0 && !r.IsDBNull(bookIdOrd) ? Convert.ToInt32(r.GetValue(bookIdOrd)) : 0,
+                        Title = titleOrd >= 0 && !r.IsDBNull(titleOrd) ? r.GetValue(titleOrd).ToString() ?? "" : "",
+                        Author = authorOrd >= 0 && !r.IsDBNull(authorOrd) ? r.GetValue(authorOrd).ToString() ?? "" : "",
+                        Category = categoryOrd >= 0 && !r.IsDBNull(categoryOrd) ? r.GetValue(categoryOrd).ToString() ?? "General" : "General",
+                        CoverImageUrl = coverOrd >= 0 && !r.IsDBNull(coverOrd) ? r.GetValue(coverOrd).ToString() : null,
+                        TotalCopies = totalOrd >= 0 && !r.IsDBNull(totalOrd) ? Convert.ToInt32(r.GetValue(totalOrd)) : 0,
+                        AvailableCopies = availOrd >= 0 && !r.IsDBNull(availOrd) ? Convert.ToInt32(r.GetValue(availOrd)) : 0
+                    });
+                }
+            }
+
+            if (await r.NextResultAsync())
+            {
+                int issueIdOrd = GetOrdinalSafe(r, "IssueId");
+                int titleOrd = FirstExistingOrdinal(r, "BookTitle", "Title");
+                int authorOrd = GetOrdinalSafe(r, "Author");
+                int coverOrd = FirstExistingOrdinal(r, "CoverImageUrl", "CoverImage");
+                int issueDateOrd = GetOrdinalSafe(r, "IssueDate");
+                int dueDateOrd = GetOrdinalSafe(r, "DueDate");
+                int returnDateOrd = GetOrdinalSafe(r, "ReturnDate");
+                int statusOrd = GetOrdinalSafe(r, "Status");
+
+                while (await r.ReadAsync())
+                {
+                    string status = statusOrd >= 0 && !r.IsDBNull(statusOrd) ? r.GetValue(statusOrd).ToString() ?? "Issued" : "Issued";
+                    bool hasBeenReturned = returnDateOrd >= 0 && !r.IsDBNull(returnDateOrd);
+
+                    if (hasBeenReturned || string.Equals(status, "Returned", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    vm.IssuedBooks.Add(new StudentIssuedBookViewModel
+                    {
+                        IssueId = issueIdOrd >= 0 && !r.IsDBNull(issueIdOrd) ? Convert.ToInt32(r.GetValue(issueIdOrd)) : 0,
+                        BookTitle = titleOrd >= 0 && !r.IsDBNull(titleOrd) ? r.GetValue(titleOrd).ToString() ?? "" : "",
+                        Author = authorOrd >= 0 && !r.IsDBNull(authorOrd) ? r.GetValue(authorOrd).ToString() ?? "" : "",
+                        CoverImageUrl = coverOrd >= 0 && !r.IsDBNull(coverOrd) ? r.GetValue(coverOrd).ToString() : null,
+                        IssueDate = issueDateOrd >= 0 && !r.IsDBNull(issueDateOrd) ? Convert.ToDateTime(r.GetValue(issueDateOrd)) : DateTime.Today,
+                        DueDate = dueDateOrd >= 0 && !r.IsDBNull(dueDateOrd) ? Convert.ToDateTime(r.GetValue(dueDateOrd)) : DateTime.Today,
+                        Status = status
+                    });
+                }
+
+                vm.IssuedCount = vm.IssuedBooks.Count;
+                vm.OverdueCount = vm.IssuedBooks.Count(b =>
+                    string.Equals(b.Status, "Overdue", StringComparison.OrdinalIgnoreCase) ||
+                    b.DueDate.Date < DateTime.Today);
+            }
+
+            vm.BookRequests.AddRange(await LoadRequestsAsync(studentId));
+            return vm;
+        }
+
+        private async Task<List<BookRequestViewModel>> LoadRequestsAsync(int studentId)
+        {
+            var requests = new List<BookRequestViewModel>();
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+            await using SqlCommand cmd = new SqlCommand("dbo.Student_GetBookRequests", conn) { CommandType = CommandType.StoredProcedure };
+            cmd.Parameters.Add("@StudentUserId", SqlDbType.Int).Value = studentId;
+            await using SqlDataReader r = await cmd.ExecuteReaderAsync();
+            while (await r.ReadAsync())
+                requests.Add(new BookRequestViewModel { RequestId = Convert.ToInt32(r["RequestId"]), BookId = Convert.ToInt32(r["BookId"]), BookTitle = r["BookTitle"].ToString() ?? "", RequestDate = Convert.ToDateTime(r["RequestDate"]), PreferredDueDate = Convert.ToDateTime(r["PreferredDueDate"]), FinalDueDate = r["FinalDueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["FinalDueDate"]), IssueDate = r["IssueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["IssueDate"]), Status = r["Status"].ToString() ?? "Pending", AdminRemarks = r["AdminRemarks"] == DBNull.Value ? null : r["AdminRemarks"].ToString() });
+            return requests;
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RequestBook(int bookId, DateTime preferredDueDate)
+        {
+            if (bookId <= 0 || preferredDueDate.Date < DateTime.Today)
+            {
+                TempData["ErrorMessage"] = "Select a valid preferred due date.";
+                return RedirectToAction(nameof(Index), new { tab = "browse" });
+            }
+
+            try
+            {
+                await _userRepository.SubmitBookRequestAsync(GetCurrentUserId(), bookId, preferredDueDate);
+                TempData["SuccessMessage"] = "Book request submitted for admin approval.";
+            }
+            catch (InvalidOperationException ex) { TempData["ErrorMessage"] = ex.Message; }
+            return RedirectToAction(nameof(Index), new { tab = "browse" });
+        }
+
+        private static int GetOrdinalSafe(IDataRecord record, string columnName)
+        {
+            for (int i = 0; i < record.FieldCount; i++)
+            {
+                if (string.Equals(record.GetName(i), columnName, StringComparison.OrdinalIgnoreCase))
+                    return i;
+            }
+            return -1;
+        }
+
+        private static int FirstExistingOrdinal(IDataRecord record, params string[] names)
+        {
+            foreach (string name in names)
+            {
+                int ordinal = GetOrdinalSafe(record, name);
+                if (ordinal >= 0)
+                    return ordinal;
+            }
+            return -1;
+        }
+    }
+}
