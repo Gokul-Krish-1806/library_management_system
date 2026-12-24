@@ -270,7 +270,7 @@
                                 <thead>
                                     <tr>
                                         <th>Book Name</th><th>Author</th><th>Issued Date</th>
-                                        <th>Requested Due Date</th><th>Approved Due Date</th><th>Status</th><th>Remarks</th>
+                                        <th>Requested Due Date</th><th>Approved Due Date</th><th>Returned Date</th><th>Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -283,8 +283,8 @@
                                             <td>@(request.IssueDate?.ToString("dd MMM yyyy") ?? "—")</td>
                                             <td>@request.PreferredDueDate.ToString("dd MMM yyyy")</td>
                                             <td>@(request.FinalDueDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                            <td>@(request.ReturnDate?.ToString("dd MMM yyyy") ?? "—")</td>
                                             <td><span class="status @statusClass">@request.Status</span></td>
-                                            <td>@(request.AdminRemarks ?? "—")</td>
                                         </tr>
                                     }
                                 </tbody>

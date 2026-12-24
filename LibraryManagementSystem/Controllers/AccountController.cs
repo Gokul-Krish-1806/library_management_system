@@ -100,6 +100,7 @@ namespace LibraryManagementPortal.Controllers
                 var adminAuthProps = new AuthenticationProperties
                 {
                     IsPersistent = model.RememberMe,
+                    ExpiresUtc = model.RememberMe ? DateTimeOffset.UtcNow.AddDays(7) : null,
                     AllowRefresh = true
                 };
 
@@ -158,6 +159,7 @@ namespace LibraryManagementPortal.Controllers
             var authenticationProperties = new AuthenticationProperties
             {
                 IsPersistent = model.RememberMe,
+                ExpiresUtc = model.RememberMe ? DateTimeOffset.UtcNow.AddDays(7) : null,
                 AllowRefresh = true
             };
 
