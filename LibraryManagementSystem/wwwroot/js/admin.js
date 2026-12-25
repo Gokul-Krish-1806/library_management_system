@@ -5,6 +5,11 @@
     const pageHeading = document.getElementById("pageHeading");
     const globalSearch = document.getElementById("globalSearch");
     const requestStatusFilter = document.getElementById("requestStatusFilter");
+    const finesNav = document.querySelector("[data-fines-nav]");
+    const finesNavToggle = document.querySelector("[data-fines-nav-toggle]");
+    const finesToggle = document.querySelector("[data-fines-toggle]");
+    const finesSubmenu = document.querySelector("[data-fines-submenu]");
+    let activeFineFilter = body.dataset.fineFilter || "history";
 
     const issueStudentSearch = document.getElementById("issueStudentSearch");
     const issueStatusFilter = document.getElementById("issueStatusFilter");
@@ -100,9 +105,12 @@
             if (row.closest("#activeIssuesTable")) return;
             const isRequestRow = row.closest("#bookRequestsTable");
             const statusText = row.cells[5]?.textContent.trim().toLowerCase() || "";
+            const isFineRow = row.closest("#finesTable");
+            const fineStatus = row.dataset.fineStatus || "";
             const matchesQuery = !query || row.textContent.toLowerCase().includes(query);
             const matchesStatus = !isRequestRow || !requestStatus || statusText === requestStatus;
-            row.style.display = matchesQuery && matchesStatus ? "" : "none";
+            const matchesFineFilter = !isFineRow || activeFineFilter === "history" || fineStatus === activeFineFilter;
+            row.style.display = matchesQuery && matchesStatus && matchesFineFilter ? "" : "none";
         });
 
         if (globalSearch && issueStudentSearch && document.activeElement === globalSearch) {
@@ -116,6 +124,29 @@
     }
 
     requestStatusFilter?.addEventListener("change", applySearchFilter);
+
+    finesNavToggle?.addEventListener("click", () => {
+        const isOpen = finesNav?.classList.toggle("is-open") ?? false;
+        finesNavToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    finesToggle?.addEventListener("click", () => {
+        const isExpanded = finesToggle.getAttribute("aria-expanded") === "true";
+        finesToggle.setAttribute("aria-expanded", String(!isExpanded));
+        if (finesSubmenu) finesSubmenu.hidden = isExpanded;
+        const icon = finesToggle.querySelector(".admin-submenu-icon");
+        if (icon) icon.textContent = isExpanded ? "+" : "−";
+    });
+
+    document.querySelectorAll("[data-fine-filter]").forEach((button) => {
+        button.addEventListener("click", () => {
+            activeFineFilter = button.dataset.fineFilter || "history";
+            document.querySelectorAll("[data-fine-filter]").forEach((item) => {
+                item.classList.toggle("is-active", item === button);
+            });
+            applySearchFilter();
+        });
+    });
 
     issueStudentSearch?.addEventListener("input", filterActiveIssuesTable);
     issueStatusFilter?.addEventListener("change", filterActiveIssuesTable);
@@ -216,5 +247,12 @@
 
     if (tabTitles[initialTab]) {
         activateTab(initialTab, false);
+
+        if (initialTab === "fines" && finesToggle && finesSubmenu) {
+            finesToggle.setAttribute("aria-expanded", "true");
+            finesSubmenu.hidden = false;
+            const icon = finesToggle.querySelector(".admin-submenu-icon");
+            if (icon) icon.textContent = "−";
+        }
     }
 });

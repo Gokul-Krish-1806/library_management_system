@@ -1,0 +1,60 @@
+@model LibraryManagementPortal.ViewModels.AdminDashboardViewModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Book Requests";
+}
+
+<section class="panel is-visible" data-panel="requests">
+    <div class="card">
+        <div class="card-head">
+            <h2>Book Requests</h2>
+            <select id="requestStatusFilter" aria-label="Filter requests by status">
+                <option value="">All statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Returned">Returned</option>
+            </select>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table searchable-table" id="bookRequestsTable">
+                <thead>
+                    <tr><th>Student</th><th>Book</th><th>Request Date</th><th>Due Date</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in Model.BookRequests)
+                    {
+                        <tr>
+                            <td>@request.StudentName</td>
+                            <td>@request.BookTitle</td>
+                            <td>@request.RequestDate.ToString("dd MMM yyyy")</td>
+                            <td>@request.PreferredDueDate.ToString("yyyy-MM-dd")</td>
+                            <td><span class="badge">@request.Status</span></td>
+                            <td>
+                                @if (request.Status == "Pending")
+                                {
+                                    <form asp-action="ApproveBookRequest" method="post" class="inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="requestId" value="@request.RequestId" />
+                                        <input type="date" name="dueDate" value="@request.PreferredDueDate.ToString("yyyy-MM-dd")" required />
+                                        <button class="btn btn-sm btn-success" type="submit">Approve</button>
+                                    </form>
+                                    <form asp-action="RejectBookRequest" method="post" class="inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="requestId" value="@request.RequestId" />
+                                        <button class="btn btn-sm btn-danger" type="submit">Reject</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="muted">No action</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

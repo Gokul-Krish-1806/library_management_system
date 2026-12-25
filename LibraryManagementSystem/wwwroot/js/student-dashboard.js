@@ -6,6 +6,8 @@
     const catalogSearchInput = document.getElementById("catalogBookSearch");
     const noBooksMessage = document.getElementById("noBooksMessage");
     const notificationBtn = document.getElementById("notificationBtn");
+    const bookRequestsToggle = document.querySelector("[data-book-requests-toggle]");
+    const bookRequestsSubmenu = document.querySelector("[data-book-requests-submenu]");
 
     const studentMenu = document.getElementById("studentMenu");
     const studentMenuBtn = document.getElementById("studentMenuBtn");
@@ -114,6 +116,17 @@
     }
 
     catalogSearchInput?.addEventListener("input", applyFilter);
+
+    bookRequestsToggle?.addEventListener("click", function () {
+        const isExpanded = bookRequestsToggle.getAttribute("aria-expanded") === "true";
+        bookRequestsToggle.setAttribute("aria-expanded", String(!isExpanded));
+        if (bookRequestsSubmenu) {
+            bookRequestsSubmenu.hidden = isExpanded;
+        }
+
+        const icon = bookRequestsToggle.querySelector(".book-status-toggle-icon");
+        if (icon) icon.textContent = isExpanded ? "+" : "−";
+    });
 
     document.querySelectorAll("[data-request-accordion]").forEach(function (accordion) {
         const toggle = accordion.querySelector("[data-request-toggle]");

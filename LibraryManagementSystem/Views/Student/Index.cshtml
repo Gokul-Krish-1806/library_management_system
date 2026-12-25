@@ -240,7 +240,10 @@
     </div>
 
     <div class="book-status-panel">
-        <h2>My Book Requests</h2>
+        <button type="button" class="book-status-toggle" data-book-requests-toggle aria-expanded="false" aria-controls="bookRequestsSubmenu">
+            <span>My Book Requests</span>
+            <span class="book-status-toggle-icon">+</span>
+        </button>
         @{
             var requestGroups = new[]
             {
@@ -251,49 +254,51 @@
             };
         }
 
-        @foreach (var group in requestGroups)
-        {
-            bool expanded = group.Key == "Approved" && group.Requests.Count > 0;
-            <section class="request-accordion @(expanded ? "is-expanded" : "")" data-request-accordion>
-                <button type="button" class="request-accordion-toggle" data-request-toggle aria-expanded="@(expanded.ToString().ToLowerInvariant())">
-                    <span>@group.Title</span><span class="request-accordion-icon">@(expanded ? "−" : "+")</span>
-                </button>
-                <div class="request-accordion-content">
-                    @if (group.Requests.Count == 0)
-                    {
-                        <p class="empty-request-message">No @group.Key.ToLowerInvariant() requests.</p>
-                    }
-                    else
-                    {
-                        <div class="request-table-wrap">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Book Name</th><th>Author</th><th>Issued Date</th>
-                                        <th>Requested Due Date</th><th>Approved Due Date</th><th>Returned Date</th><th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var request in group.Requests.OrderByDescending(r => r.RequestDate))
-                                    {
-                                        string author = catalogBooks.FirstOrDefault(b => b.BookId == request.BookId)?.Author ?? "—";
-                                        string statusClass = group.Key == "Approved" ? "approved-status" : group.Key == "Rejected" ? "rejected-status" : group.Key == "Pending" ? "pending-status" : "returned-status";
-                                        <tr class="searchable-row">
-                                            <td>@request.BookTitle</td><td>@author</td>
-                                            <td>@(request.IssueDate?.ToString("dd MMM yyyy") ?? "—")</td>
-                                            <td>@request.PreferredDueDate.ToString("dd MMM yyyy")</td>
-                                            <td>@(request.FinalDueDate?.ToString("dd MMM yyyy") ?? "—")</td>
-                                            <td>@(request.ReturnDate?.ToString("dd MMM yyyy") ?? "—")</td>
-                                            <td><span class="status @statusClass">@request.Status</span></td>
+        <div id="bookRequestsSubmenu" class="book-status-submenu" data-book-requests-submenu hidden>
+            @foreach (var group in requestGroups)
+            {
+                bool expanded = group.Key == "Approved" && group.Requests.Count > 0;
+                <section class="request-accordion @(expanded ? "is-expanded" : "")" data-request-accordion>
+                    <button type="button" class="request-accordion-toggle" data-request-toggle aria-expanded="@(expanded.ToString().ToLowerInvariant())">
+                        <span>@group.Title</span><span class="request-accordion-icon">@(expanded ? "−" : "+")</span>
+                    </button>
+                    <div class="request-accordion-content">
+                        @if (group.Requests.Count == 0)
+                        {
+                            <p class="empty-request-message">No @group.Key.ToLowerInvariant() requests.</p>
+                        }
+                        else
+                        {
+                            <div class="request-table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Book Name</th><th>Author</th><th>Issued Date</th>
+                                            <th>Requested Due Date</th><th>Approved Due Date</th><th>Returned Date</th><th>Status</th>
                                         </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    }
-                </div>
-            </section>
-        }
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var request in group.Requests.OrderByDescending(r => r.RequestDate))
+                                        {
+                                            string author = catalogBooks.FirstOrDefault(b => b.BookId == request.BookId)?.Author ?? "—";
+                                            string statusClass = group.Key == "Approved" ? "approved-status" : group.Key == "Rejected" ? "rejected-status" : group.Key == "Pending" ? "pending-status" : "returned-status";
+                                            <tr class="searchable-row">
+                                                <td>@request.BookTitle</td><td>@author</td>
+                                                <td>@(request.IssueDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                                <td>@request.PreferredDueDate.ToString("dd MMM yyyy")</td>
+                                                <td>@(request.FinalDueDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                                <td>@(request.ReturnDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                                <td><span class="status @statusClass">@request.Status</span></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
     </div>
 </div>
 

@@ -1,0 +1,32 @@
+@model LibraryManagementPortal.ViewModels.AdminDashboardViewModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Fine Management";
+}
+
+<section class="panel is-visible" data-panel="fines">
+    <div class="card">
+        <div class="card-head">
+            <h2>Fine Management</h2>
+            <button type="button" class="btn btn-secondary" id="printReportBtn"><i class="bi bi-printer"></i> Print Report</button>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table searchable-table">
+                <thead><tr><th>Student</th><th>Book</th><th>Amount</th><th>Status</th><th>Paid Date</th></tr></thead>
+                <tbody>
+                    @foreach (var fine in Model.Fines)
+                    {
+                        <tr>
+                            <td>@fine.StudentName</td>
+                            <td>@fine.BookTitle</td>
+                            <td>&#8377;@fine.Amount.ToString("N2")</td>
+                            <td><span class="badge">@(fine.IsPaid ? "Paid" : "Pending")</span></td>
+                            <td>@(fine.PaidDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

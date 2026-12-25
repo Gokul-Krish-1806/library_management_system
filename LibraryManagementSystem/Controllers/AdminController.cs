@@ -92,7 +92,7 @@ namespace LibraryManagementPortal.Controllers
 
         [HttpGet]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-        public async Task<IActionResult> Index(string tab = "dashboard")
+        public async Task<IActionResult> Index(string tab = "dashboard", string? fineFilter = null)
         {
             Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
             Response.Headers["Pragma"] = "no-cache";
@@ -102,10 +102,40 @@ namespace LibraryManagementPortal.Controllers
                 tab, "access", StringComparison.OrdinalIgnoreCase)
                 ? "dashboard"
                 : tab;
+            ViewBag.FineFilter = fineFilter?.ToLowerInvariant() switch
+            {
+                "paid" => "paid",
+                "pending" => "pending",
+                _ => "history"
+            };
 
             var vm = await _adminRepository.GetDashboardAsync();
 
             return View(vm);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> BookRequests()
+        {
+            ViewBag.ActiveTab = "requests";
+            ViewData["Title"] = "Book Requests";
+            return View(await _adminRepository.GetDashboardAsync());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Books()
+        {
+            ViewBag.ActiveTab = "books";
+            ViewData["Title"] = "Book Management";
+            return View(await _adminRepository.GetDashboardAsync());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Fines()
+        {
+            ViewBag.ActiveTab = "fines";
+            ViewData["Title"] = "Fine Management";
+            return View(await _adminRepository.GetDashboardAsync());
         }
 
         // ==========================================

@@ -519,6 +519,41 @@ tr:last-child td {
     border-radius: var(--radius);
 }
 
+.book-status-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 18px 16px;
+    border: 0;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.book-status-toggle:hover {
+    background: #f8fafc;
+}
+
+.book-status-toggle-icon {
+    color: var(--primary);
+    font-size: 1.25rem;
+    font-weight: 400;
+}
+
+.book-status-submenu {
+    border-top: 1px solid var(--border);
+}
+
+.book-status-submenu[hidden] {
+    display: none;
+}
+
 .book-status-panel > h2 {
     margin: 0;
     padding: 18px 16px;

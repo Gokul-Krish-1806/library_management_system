@@ -70,13 +70,21 @@
                     <span>Books</span>
                 </a>
 
-                <a asp-controller="Admin"
-                   asp-action="Index"
-                   asp-route-tab="fines"
-                   class="nav-btn @(activeTab == "fines" ? "is-active" : "")">
-                    <i class="bi bi-receipt"></i>
-                    <span>Fines</span>
-                </a>
+                <div class="nav-dropdown @(activeTab == "fines" ? "is-active is-open" : "")" data-fines-nav>
+                    <button type="button"
+                            class="nav-btn nav-dropdown-toggle @(activeTab == "fines" ? "is-active" : "")"
+                            data-fines-nav-toggle
+                            aria-expanded="@(activeTab == "fines" ? "true" : "false")">
+                        <i class="bi bi-receipt"></i>
+                        <span>Fines</span>
+                        <i class="bi bi-chevron-down nav-dropdown-chevron"></i>
+                    </button>
+                    <div class="nav-dropdown-menu" data-fines-nav-menu>
+                        <a asp-controller="Admin" asp-action="Index" asp-route-tab="fines" asp-route-fineFilter="paid">Paid Fines</a>
+                        <a asp-controller="Admin" asp-action="Index" asp-route-tab="fines" asp-route-fineFilter="pending">Pending Fines</a>
+                        <a asp-controller="Admin" asp-action="Index" asp-route-tab="fines" asp-route-fineFilter="history">Fine History</a>
+                    </div>
+                </div>
 
                 <!-- Student Management -->
                 <a asp-controller="Admin"
@@ -155,6 +163,11 @@
 
             <!-- Page Content -->
             @RenderBody()
+
+            <footer class="admin-footer">
+                <span>&copy; @DateTime.UtcNow.Year Book Nest</span>
+                <span>Library Management Admin Console</span>
+            </footer>
 
         </main>
     </div>

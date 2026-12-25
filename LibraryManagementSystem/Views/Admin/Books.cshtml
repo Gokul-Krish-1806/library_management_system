@@ -1,0 +1,41 @@
+@model LibraryManagementPortal.ViewModels.AdminDashboardViewModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Book Management";
+}
+
+<section class="panel is-visible" data-panel="books">
+    <div class="card">
+        <div class="card-head"><h2>Add New Book</h2></div>
+        <form asp-action="CreateBook" method="post" enctype="multipart/form-data" class="form-grid">
+            @Html.AntiForgeryToken()
+            <input type="text" name="Title" placeholder="Book title" required />
+            <input type="text" name="Author" placeholder="Author name" required />
+            <input type="text" name="Category" placeholder="Category" required />
+            <input type="number" name="TotalQuantity" min="1" value="1" required />
+            <input type="file" name="coverImage" accept=".jpg,.jpeg,.png,.webp" />
+            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Book</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h2>Catalog</h2></div>
+        <div class="table-wrap">
+            <table class="data-table searchable-table">
+                <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Available / Total</th></tr></thead>
+                <tbody>
+                    @foreach (var book in Model.Books)
+                    {
+                        <tr>
+                            <td>@book.Title</td>
+                            <td>@book.Author</td>
+                            <td>@book.Category</td>
+                            <td>@book.AvailableQuantity / @book.TotalQuantity</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

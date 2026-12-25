@@ -13,6 +13,101 @@
     --radius: 12px;
 }
 
+.nav-dropdown {
+    position: relative;
+}
+
+.nav-dropdown-toggle {
+    justify-content: flex-start;
+}
+
+.nav-dropdown-chevron {
+    margin-left: auto;
+    font-size: 0.75rem;
+    transition: transform 0.15s ease;
+}
+
+.nav-dropdown.is-open .nav-dropdown-chevron {
+    transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+    display: none;
+    margin: 2px 0 4px 32px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(148, 163, 184, 0.45);
+}
+
+.nav-dropdown.is-open .nav-dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nav-dropdown-menu a {
+    padding: 7px 10px;
+    border-radius: 7px;
+    color: #94a3b8;
+    font-size: 0.86rem;
+    text-decoration: none;
+}
+
+.nav-dropdown-menu a:hover {
+    background: rgba(59, 130, 246, 0.2);
+    color: #ffffff;
+}
+
+.admin-submenu-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-submenu-icon {
+    color: var(--primary);
+    font-size: 1.25rem;
+    font-weight: 400;
+}
+
+.admin-submenu {
+    display: flex;
+    gap: 8px;
+    margin: -2px 0 14px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #f8fafc;
+}
+
+.admin-submenu[hidden] {
+    display: none;
+}
+
+.admin-submenu-item {
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.admin-submenu-item:hover,
+.admin-submenu-item.is-active {
+    background: var(--primary);
+    color: #ffffff;
+}
+
 .table-filter select {
     min-width: 150px;
     padding: 7px 10px;
@@ -113,6 +208,18 @@ body {
     display: flex;
     flex-direction: column;
     gap: 18px;
+}
+
+.admin-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding: 18px 2px 2px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
 }
 
 .topbar {
