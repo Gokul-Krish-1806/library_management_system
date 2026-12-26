@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using LibraryManagementPortal.Data;
@@ -134,24 +135,74 @@ namespace LibraryManagementPortal.Repositories
 
             if (await r.NextResultAsync())
             {
+                int studentIdOrdinal = GetOptionalOrdinal(r, "StudentUserId", "StudentId", "UserId");
+                int paidAmountOrdinal = GetOptionalOrdinal(r, "PaidAmount", "AmountPaid");
+                int dueDateOrdinal = GetOptionalOrdinal(r, "DueDate");
+                int transactionDetailsOrdinal = GetOptionalOrdinal(r, "TransactionDetails", "Remarks", "PaymentReference");
+
                 while (await r.ReadAsync())
                 {
                     vm.Fines.Add(new FineReportViewModel
                     {
                         FineId = Convert.ToInt32(r["FineId"]),
                         IssueId = Convert.ToInt32(r["IssueId"]),
+                        StudentUserId = studentIdOrdinal < 0 || r.IsDBNull(studentIdOrdinal) ? 0 : Convert.ToInt32(r.GetValue(studentIdOrdinal)),
                         StudentName = r["StudentName"].ToString() ?? "",
                         BookTitle = r["BookTitle"].ToString() ?? "",
                         Amount = Convert.ToDecimal(r["Amount"]),
                         IsPaid = Convert.ToBoolean(r["IsPaid"]),
-                        PaidDate = r["PaidAt"] == DBNull.Value ? null : Convert.ToDateTime(r["PaidAt"])
+                        PaidAmount = paidAmountOrdinal < 0 || r.IsDBNull(paidAmountOrdinal) ? (Convert.ToBoolean(r["IsPaid"]) ? Convert.ToDecimal(r["Amount"]) : 0m) : Convert.ToDecimal(r.GetValue(paidAmountOrdinal)),
+                        DueDate = dueDateOrdinal < 0 || r.IsDBNull(dueDateOrdinal) ? null : Convert.ToDateTime(r.GetValue(dueDateOrdinal)),
+                        PaidDate = r["PaidAt"] == DBNull.Value ? null : Convert.ToDateTime(r["PaidAt"]),
+                        TransactionDetails = transactionDetailsOrdinal < 0 || r.IsDBNull(transactionDetailsOrdinal) ? null : r.GetValue(transactionDetailsOrdinal).ToString()
                     });
                 }
 
             }
 
+            if (vm.Fines.Any(fine => fine.StudentUserId <= 0))
+            {
+                await r.CloseAsync();
+
+                await using SqlCommand studentIdsCommand = new SqlCommand(@"
+                    SELECT f.FineId, bi.StudentId
+                    FROM dbo.Fines AS f
+                    INNER JOIN dbo.BookIssues AS bi ON bi.IssueId = f.IssueId;", conn);
+
+                await using SqlDataReader studentIdsReader = await studentIdsCommand.ExecuteReaderAsync();
+                var studentIdsByFine = new Dictionary<int, int>();
+
+                while (await studentIdsReader.ReadAsync())
+                {
+                    studentIdsByFine[Convert.ToInt32(studentIdsReader["FineId"])] =
+                        Convert.ToInt32(studentIdsReader["StudentId"]);
+                }
+
+                foreach (var fine in vm.Fines.Where(fine => fine.StudentUserId <= 0))
+                {
+                    if (studentIdsByFine.TryGetValue(fine.FineId, out int studentId))
+                        fine.StudentUserId = studentId;
+                }
+            }
+
             vm.BookRequests.AddRange(await GetBookRequestsAsync());
             return vm;
+        }
+
+        private static int GetOptionalOrdinal(SqlDataReader reader, params string[] columnNames)
+        {
+            foreach (string columnName in columnNames)
+            {
+                try
+                {
+                    return reader.GetOrdinal(columnName);
+                }
+                catch (IndexOutOfRangeException)
+                {
+                }
+            }
+
+            return -1;
         }
 
         private async Task<List<BookRequestViewModel>> GetBookRequestsAsync()

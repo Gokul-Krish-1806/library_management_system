@@ -67,7 +67,7 @@ builder.Services.AddAuthentication(
     {
         options.LoginPath = "/Account/Login";
 
-        options.AccessDeniedPath = "/Account/Login";
+        options.AccessDeniedPath = "/Home/StatusCode/403";
 
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
 
@@ -107,6 +107,8 @@ if (!app.Environment.IsDevelopment())
 
     app.UseHsts();
 }
+
+app.UseStatusCodePagesWithReExecute("/Home/StatusCode/{0}");
 
 
 // ==========================================

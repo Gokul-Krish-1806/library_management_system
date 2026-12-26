@@ -22,6 +22,12 @@ BEGIN
     DECLARE @Today DATE = CAST(GETDATE() AS DATE);
     DECLARE @DailyRate DECIMAL(10, 2) = 5.00;
 
+    UPDATE dbo.BookIssues
+    SET Status = N'Overdue'
+    WHERE ReturnDate IS NULL
+      AND Status <> N'Returned'
+      AND DueDate < @Today;
+
     INSERT INTO dbo.Fines (IssueId, Amount, PaymentStatus, CreatedAt)
     SELECT
         bi.IssueId,
@@ -138,7 +144,7 @@ BEGIN
         bi.IssueDate,
         bi.DueDate,
         bi.ReturnDate,
-        bi.Status
+        CASE WHEN bi.DueDate < CAST(GETDATE() AS DATE) THEN N'Overdue' ELSE bi.Status END AS Status
     FROM dbo.BookIssues AS bi
     INNER JOIN dbo.BookCopies AS bc ON bc.CopyId = bi.CopyId
     INNER JOIN dbo.Books AS b ON b.BookId = bc.BookId
@@ -195,11 +201,18 @@ BEGIN
     SELECT
         f.FineId,
         f.IssueId,
+        u.UserId AS StudentUserId,
         (u.FirstName + ' ' + u.LastName) AS StudentName,
         b.Title AS BookTitle,
         f.Amount,
+        CASE WHEN f.PaymentStatus = 'Paid' THEN f.Amount ELSE 0 END AS PaidAmount,
+        bi.DueDate,
         CASE WHEN f.PaymentStatus = 'Paid' THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS IsPaid,
-        f.PaidAt
+        f.PaidAt,
+        CASE
+            WHEN f.PaymentStatus = 'Paid' THEN N'Fine paid'
+            ELSE N'Payment pending'
+        END AS TransactionDetails
     FROM dbo.Fines f
     INNER JOIN dbo.BookIssues bi ON bi.IssueId = f.IssueId
     INNER JOIN dbo.BookCopies bc ON bc.CopyId = bi.CopyId

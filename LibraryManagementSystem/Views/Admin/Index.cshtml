@@ -276,9 +276,10 @@
 </section>
 
 <section class="panel @(activeTab == "fines" ? "is-visible" : "")" data-panel="fines">
+    @{ string fineFilter = (ViewBag.FineFilter as string ?? "history").ToLowerInvariant(); }
     <div class="card">
         <div class="card-head">
-            <h2>Fines &amp; Monthly Report</h2>
+            <h2>@(fineFilter == "paid" ? "Paid Fines" : fineFilter == "pending" ? "Pending Fines" : "Fine History")</h2>
             <button type="button" class="btn btn-sm btn-secondary" id="printReportBtn">
                 <i class="bi bi-printer"></i> Print Report
             </button>
@@ -287,9 +288,24 @@
             <table class="data-table searchable-table" id="finesTable">
                 <thead>
                     <tr>
+                        <th>Student ID</th>
                         <th>Student</th>
                         <th>Book</th>
                         <th>Amount</th>
+                        @if (fineFilter == "paid")
+                        {
+                            <th>Paid Amount</th>
+                            <th>Payment Date</th>
+                        }
+                        else if (fineFilter == "pending")
+                        {
+                            <th>Due Date</th>
+                        }
+                        else
+                        {
+                            <th>Payment Date</th>
+                            <th>Transaction Details</th>
+                        }
                         <th>Status</th>
                         <th>Action</th>
                     </tr>
@@ -297,10 +313,27 @@
                 <tbody>
                     @foreach (var fine in fines)
                     {
+                        if (fineFilter == "paid" && !fine.IsPaid) continue;
+                        if (fineFilter == "pending" && fine.IsPaid) continue;
                         <tr data-fine-status="@(fine.IsPaid ? "paid" : "pending")">
+                            <td>@(fine.StudentUserId > 0 ? $"#{fine.StudentUserId}" : "—")</td>
                             <td>@fine.StudentName</td>
                             <td>@fine.BookTitle</td>
                             <td>&#8377;@(((decimal)fine.Amount).ToString("N2"))</td>
+                            @if (fineFilter == "paid")
+                            {
+                                <td>&#8377;@fine.PaidAmount.ToString("N2")</td>
+                                <td>@(fine.PaidDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                            }
+                            else if (fineFilter == "pending")
+                            {
+                                <td>@(fine.DueDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                            }
+                            else
+                            {
+                                <td>@(fine.PaidDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                <td>@(fine.TransactionDetails ?? (fine.IsPaid ? "Fine paid" : "Payment pending"))</td>
+                            }
                             <td>
                                 <span class="badge @(fine.IsPaid ? "badge-success" : "badge-warning")">
                                     @(fine.IsPaid ? $"Paid ({((DateTime?)fine.PaidDate)?.ToString("yyyy-MM-dd")})" : "Pending")
