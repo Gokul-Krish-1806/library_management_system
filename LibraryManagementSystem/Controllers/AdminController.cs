@@ -512,6 +512,7 @@ namespace LibraryManagementPortal.Controllers
             return RedirectToAction(nameof(Index), new { tab = "fines" });
         }
 
+        /*
         [HttpGet]
         public Task<IActionResult> Reports(ReportFilterViewModel filter) => Report("books", filter);
 
@@ -615,6 +616,7 @@ namespace LibraryManagementPortal.Controllers
 
             return CsvValue(value);
         }
+        */
 
         // ==========================================
         // SAVE BOOK COVER IMAGE METHOD
