@@ -1,0 +1,3 @@
+@model LibraryManagementPortal.ViewModels.ReportViewModel
+@{ Layout = "_AdminLayout"; ViewData["Title"] = Model.Title; }
+@await Html.PartialAsync("~/Views/Reports/_ReportContent.cshtml", Model)

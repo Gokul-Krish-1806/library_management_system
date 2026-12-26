@@ -9,6 +9,8 @@
     const finesNavToggle = document.querySelector("[data-fines-nav-toggle]");
     const finesToggle = document.querySelector("[data-fines-toggle]");
     const finesSubmenu = document.querySelector("[data-fines-submenu]");
+    const reportsNav = document.querySelector("[data-reports-nav]");
+    const reportsNavToggle = document.querySelector("[data-reports-nav-toggle]");
     let activeFineFilter = body.dataset.fineFilter || "history";
 
     const issueStudentSearch = document.getElementById("issueStudentSearch");
@@ -34,6 +36,11 @@
         document.querySelectorAll(".nav-btn[data-tab]").forEach((btn) => {
             btn.classList.toggle("is-active", btn.dataset.tab === validTab);
         });
+
+    reportsNavToggle?.addEventListener("click", () => {
+        const isOpen = reportsNav?.classList.toggle("is-open") ?? false;
+        reportsNavToggle.setAttribute("aria-expanded", String(isOpen));
+    });
 
         document.querySelectorAll(".panel[data-panel]").forEach((panel) => {
             panel.classList.toggle("is-visible", panel.dataset.panel === validTab);

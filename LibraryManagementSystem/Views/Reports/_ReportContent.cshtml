@@ -1,0 +1,29 @@
+@model LibraryManagementPortal.ViewModels.ReportViewModel
+@{
+    string DisplayReportValue(string value) =>
+        DateTime.TryParse(value, out DateTime date)
+            ? date.ToString("yyyy-MM-dd")
+            : value;
+}
+<section class="report-page">
+    <div class="report-header">
+        <div class="report-actions">
+            <a class="btn btn-primary" asp-controller="Admin" asp-action="ExportReport" asp-all-route-data="@(new Dictionary<string,string?> { ["type"] = Model.ReportType, ["Range"] = Model.Filter.Range, ["FromDate"] = Model.Filter.FromDate?.ToString("yyyy-MM-dd"), ["ToDate"] = Model.Filter.ToDate?.ToString("yyyy-MM-dd"), ["Search"] = Model.Filter.Search, ["Category"] = Model.Filter.Category })"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</a>
+            <button type="button" class="btn btn-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print / PDF</button>
+        </div>
+    </div>
+    <form class="report-filters card" method="get" asp-controller="Admin" asp-action="@(Model.ReportType switch { "students" => "StudentReports", "issues" => "IssueReports", "fines" => "FineReports", "overdue" => "OverdueReports", "requests" => "RequestReports", _ => "BookReports" })">
+        <div><label>Period</label><select name="Range"><option value="today">Today</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="custom">Custom date</option></select></div>
+        <div><label>From</label><input type="date" name="FromDate" value="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")" /></div>
+        <div><label>To</label><input type="date" name="ToDate" value="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")" /></div>
+        <div><label>Search</label><input type="search" name="Search" value="@Model.Filter.Search" placeholder="Search report..." /></div>
+        <div><label>Category</label><select name="Category"><option value="">All categories</option>@foreach (var category in Model.Categories) { <option selected="@(category == Model.Filter.Category)">@category</option> }</select></div>
+        <button class="btn btn-primary" type="submit">Apply</button>
+    </form>
+    <div class="report-metrics">@foreach (var metric in Model.Metrics) { <article class="report-metric"><span>@metric.Label</span><strong>@(metric.Format == "currency" ? $"?{metric.Value:N2}" : metric.Value.ToString("N0"))</strong></article> }</div>
+    @if (Model.Rows.Count > 0)
+    {
+        <div class="report-table card"><div class="table-wrap"><table class="data-table"><thead><tr>@foreach (var key in Model.Rows[0].Values.Keys) { <th>@key</th> }</tr></thead><tbody>@foreach (var row in Model.Rows) { <tr>@foreach (var value in row.Values.Values) { <td>@DisplayReportValue(value)</td> }</tr> }</tbody></table></div></div>
+    }
+    else { <div class="card report-empty">No report data matches the selected filters.</div> }
+</section>

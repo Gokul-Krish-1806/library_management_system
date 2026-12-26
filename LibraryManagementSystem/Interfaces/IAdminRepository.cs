@@ -26,5 +26,7 @@ namespace LibraryManagementPortal.Interfaces
         Task ApproveBookRequestAsync(int requestId, DateTime dueDate, string? remarks);
         Task RejectBookRequestAsync(int requestId, string? remarks);
         Task ReturnBookRequestAsync(int requestId);
+        Task<ReportViewModel> GetReportAsync(string reportType, ReportFilterViewModel filter);
+        Task<List<string>> GetReportCategoriesAsync();
     }
 }

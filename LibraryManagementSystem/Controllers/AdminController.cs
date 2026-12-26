@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -509,6 +510,110 @@ namespace LibraryManagementPortal.Controllers
             }
 
             return RedirectToAction(nameof(Index), new { tab = "fines" });
+        }
+
+        [HttpGet]
+        public Task<IActionResult> Reports(ReportFilterViewModel filter) => Report("books", filter);
+
+        [HttpGet]
+        public Task<IActionResult> BookReports(ReportFilterViewModel filter) => Report("books", filter);
+
+        [HttpGet]
+        public Task<IActionResult> StudentReports(ReportFilterViewModel filter) => Report("students", filter);
+
+        [HttpGet]
+        public Task<IActionResult> IssueReports(ReportFilterViewModel filter) => Report("issues", filter);
+
+        [HttpGet]
+        public Task<IActionResult> FineReports(ReportFilterViewModel filter) => Report("fines", filter);
+
+        [HttpGet]
+        public Task<IActionResult> OverdueReports(ReportFilterViewModel filter) => Report("overdue", filter);
+
+        [HttpGet]
+        public Task<IActionResult> RequestReports(ReportFilterViewModel filter) => Report("requests", filter);
+
+        private async Task<IActionResult> Report(string type, ReportFilterViewModel? filter = null)
+        {
+            filter ??= new ReportFilterViewModel();
+            DateTime today = DateTime.Today;
+            (filter.FromDate, filter.ToDate) = filter.Range?.ToLowerInvariant() switch
+            {
+                "today" => (today, today),
+                "weekly" => (today.AddDays(-6), today),
+                "monthly" => (new DateTime(today.Year, today.Month, 1), today),
+                _ => (filter.FromDate, filter.ToDate)
+            };
+
+            var model = await _adminRepository.GetReportAsync(type, filter);
+            model.Categories = await _adminRepository.GetReportCategoriesAsync();
+            model.Title = type switch
+            {
+                "students" => "Student Activity Reports",
+                "issues" => "Issue & Return Reports",
+                "fines" => "Fine Collection Reports",
+                "overdue" => "Overdue Reports",
+                "requests" => "Book Request Reports",
+                _ => "Book Inventory Reports"
+            };
+            model.Metrics = AddMetricLabels(type, model.Metrics);
+            model.Chart = model.Rows
+                .Select(row => row.Values.ToArray())
+                .Where(values => values.Length > 1 && decimal.TryParse(values[1].Value, out _))
+                .Take(8)
+                .Select(values => new ReportChartItemViewModel
+                {
+                    Label = values[0].Value,
+                    Value = decimal.Parse(values[1].Value)
+                })
+                .ToList();
+            ViewBag.ActiveTab = "reports";
+            string view = type switch { "students" => "StudentReports", "issues" => "IssueReports", "fines" => "FineReports", "overdue" => "OverdueReports", "requests" => "RequestReports", _ => "BookReports" };
+            return View($"~/Views/Reports/{view}.cshtml", model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportReport(string type = "books", ReportFilterViewModel? filter = null)
+        {
+            filter ??= new ReportFilterViewModel();
+            var model = await _adminRepository.GetReportAsync(type, filter);
+            var csv = new StringBuilder();
+            if (model.Rows.Count > 0)
+            {
+                string[] headers = model.Rows[0].Values.Keys.ToArray();
+                csv.AppendLine(string.Join(",", headers.Select(CsvValue)));
+                foreach (var row in model.Rows)
+                    csv.AppendLine(string.Join(",", headers.Select(h => CsvReportValue(h, row.Values.GetValueOrDefault(h)))));
+            }
+            return File(Encoding.UTF8.GetBytes(csv.ToString()), "text/csv", $"book-nest-{type}-report.csv");
+        }
+
+        private static List<ReportMetricViewModel> AddMetricLabels(string type, List<ReportMetricViewModel> metrics)
+        {
+            string[] labels = type switch
+            {
+                "students" => ["Total Students", "Active Students", "Inactive Students", "Active Borrowers"],
+                "issues" => ["Issued Books", "Returned Books", "Currently Issued", "Late Returns"],
+                "fines" => ["Total Fines", "Paid Fines", "Pending Fines", "Monthly Collection"],
+                "overdue" => ["Overdue Books", "Students Affected", "Overdue Days", "Fine Amount"],
+                "requests" => ["Total Requests", "Pending", "Approved", "Rejected/Returned"],
+                _ => ["Total Books", "Available Books", "Issued Books", "Most Borrowed"]
+            };
+            for (int i = 0; i < metrics.Count && i < labels.Length; i++) metrics[i].Label = labels[i];
+            return metrics;
+        }
+
+        private static string CsvValue(string? value) => $"\"{(value ?? string.Empty).Replace("\"", "\"\"")}\"";
+
+        private static string CsvReportValue(string header, string? value)
+        {
+            if (header.Contains("Date", StringComparison.OrdinalIgnoreCase) &&
+                DateTime.TryParse(value, out DateTime date))
+            {
+                value = date.ToString("yyyy-MM-dd");
+            }
+
+            return CsvValue(value);
         }
 
         // ==========================================

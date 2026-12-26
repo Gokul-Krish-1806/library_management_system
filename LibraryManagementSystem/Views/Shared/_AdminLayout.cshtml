@@ -28,6 +28,10 @@
           href="~/css/admin.css"
           asp-append-version="true" />
 
+    <link rel="stylesheet"
+          href="~/css/reports.css"
+          asp-append-version="true" />
+
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
@@ -42,6 +46,7 @@
                     <span class="brand-title">Book Nest</span>
                     <small class="brand-sub">Admin Console</small>
                 </div>
+
             </div>
 
             <nav class="nav-list" aria-label="Admin sections">
@@ -83,6 +88,23 @@
                         <a asp-controller="Admin" asp-action="Index" asp-route-tab="fines" asp-route-fineFilter="paid">Paid Fines</a>
                         <a asp-controller="Admin" asp-action="Index" asp-route-tab="fines" asp-route-fineFilter="pending">Pending Fines</a>
                         <a asp-controller="Admin" asp-action="Index" asp-route-tab="fines" asp-route-fineFilter="history">Fine History</a>
+                    </div>
+                </div>
+
+                <div class="nav-dropdown @(activeTab == "reports" ? "is-active is-open" : "")" data-reports-nav>
+                    <button type="button" class="nav-btn nav-dropdown-toggle @(activeTab == "reports" ? "is-active" : "")"
+                            data-reports-nav-toggle aria-expanded="@(activeTab == "reports" ? "true" : "false")">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>Reports</span>
+                        <i class="bi bi-chevron-down nav-dropdown-chevron"></i>
+                    </button>
+                    <div class="nav-dropdown-menu" data-reports-nav-menu>
+                        <a asp-controller="Admin" asp-action="BookReports">Book Reports</a>
+                        <a asp-controller="Admin" asp-action="StudentReports">Student Reports</a>
+                        <a asp-controller="Admin" asp-action="IssueReports">Issue &amp; Return Reports</a>
+                        <a asp-controller="Admin" asp-action="FineReports">Fine Reports</a>
+                        <a asp-controller="Admin" asp-action="OverdueReports">Overdue Reports</a>
+                        <a asp-controller="Admin" asp-action="RequestReports">Request Reports</a>
                     </div>
                 </div>
 

@@ -21,6 +21,64 @@ namespace LibraryManagementPortal.Repositories
             _dbConnection = dbConnection;
         }
 
+        public async Task<List<string>> GetReportCategoriesAsync()
+        {
+            var categories = new List<string>();
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+            await using SqlCommand cmd = new("dbo.Admin_ReportCategories", conn) { CommandType = CommandType.StoredProcedure };
+            await using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                categories.Add(reader["CategoryName"].ToString() ?? string.Empty);
+            return categories;
+        }
+
+        public async Task<ReportViewModel> GetReportAsync(string reportType, ReportFilterViewModel filter)
+        {
+            var report = new ReportViewModel { ReportType = reportType, Filter = filter };
+            string procedure = reportType switch
+            {
+                "students" => "dbo.Admin_ReportStudents",
+                "issues" => "dbo.Admin_ReportIssues",
+                "fines" => "dbo.Admin_ReportFines",
+                "overdue" => "dbo.Admin_ReportOverdue",
+                "requests" => "dbo.Admin_ReportRequests",
+                _ => "dbo.Admin_ReportBooks"
+            };
+
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+            await using SqlCommand cmd = new(procedure, conn) { CommandType = CommandType.StoredProcedure };
+            cmd.Parameters.Add("@FromDate", SqlDbType.Date).Value = (object?)filter.FromDate?.Date ?? DBNull.Value;
+            cmd.Parameters.Add("@ToDate", SqlDbType.Date).Value = (object?)filter.ToDate?.Date ?? DBNull.Value;
+            cmd.Parameters.Add("@Search", SqlDbType.NVarChar, 200).Value = (object?)filter.Search?.Trim() ?? DBNull.Value;
+            cmd.Parameters.Add("@Category", SqlDbType.NVarChar, 100).Value = (object?)filter.Category?.Trim() ?? DBNull.Value;
+
+            await using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+            {
+                for (int i = 0; i < reader.FieldCount; i++)
+                {
+                    string name = reader.GetName(i);
+                    if (name.StartsWith("Metric", StringComparison.OrdinalIgnoreCase))
+                        report.Metrics.Add(new ReportMetricViewModel { Value = reader.IsDBNull(i) ? 0 : Convert.ToDecimal(reader.GetValue(i)) });
+                }
+            }
+
+            if (await reader.NextResultAsync())
+            {
+                while (await reader.ReadAsync())
+                {
+                    var row = new ReportRowViewModel();
+                    for (int i = 0; i < reader.FieldCount; i++)
+                        row.Values[reader.GetName(i)] = reader.IsDBNull(i) ? string.Empty : Convert.ToString(reader.GetValue(i)) ?? string.Empty;
+                    report.Rows.Add(row);
+                }
+            }
+
+            return report;
+        }
+
         public async Task ReturnBookRequestAsync(int requestId)
         {
             await using SqlConnection conn = _dbConnection.GetConnection();
