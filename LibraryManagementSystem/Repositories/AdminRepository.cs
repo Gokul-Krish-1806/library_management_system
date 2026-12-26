@@ -243,6 +243,33 @@ namespace LibraryManagementPortal.Repositories
                 }
             }
 
+            if (vm.Fines.Any(fine => !fine.DueDate.HasValue))
+            {
+                await r.CloseAsync();
+
+                await using SqlCommand dueDatesCommand = new SqlCommand(@"
+                    SELECT f.FineId, bi.DueDate
+                    FROM dbo.Fines AS f
+                    INNER JOIN dbo.BookIssues AS bi ON bi.IssueId = f.IssueId;", conn);
+
+                await using SqlDataReader dueDatesReader = await dueDatesCommand.ExecuteReaderAsync();
+                var dueDatesByFine = new Dictionary<int, DateTime?>();
+
+                while (await dueDatesReader.ReadAsync())
+                {
+                    dueDatesByFine[Convert.ToInt32(dueDatesReader["FineId"])] =
+                        dueDatesReader["DueDate"] == DBNull.Value
+                            ? null
+                            : Convert.ToDateTime(dueDatesReader["DueDate"]);
+                }
+
+                foreach (var fine in vm.Fines.Where(fine => !fine.DueDate.HasValue))
+                {
+                    if (dueDatesByFine.TryGetValue(fine.FineId, out DateTime? dueDate))
+                        fine.DueDate = dueDate;
+                }
+            }
+
             vm.BookRequests.AddRange(await GetBookRequestsAsync());
             return vm;
         }

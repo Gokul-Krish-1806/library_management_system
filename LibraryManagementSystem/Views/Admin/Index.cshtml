@@ -66,15 +66,16 @@
         </div>
         <div class="table-wrap">
             <table class="data-table searchable-table" id="bookRequestsTable">
-                    <thead><tr><th>Student</th><th>Book</th><th>Request Date</th><th>Preferred Due Date</th><th>Returned Date</th><th>Status</th><th>Decision</th></tr></thead>
+                    <thead><tr><th>Student</th><th>Book</th><th>Request Date</th><th>Preferred Due Date</th><th>Approved Date</th><th>Returned Date</th><th>Status</th><th>Decision</th></tr></thead>
                 <tbody>
                     @foreach (var request in Model?.BookRequests ?? Enumerable.Empty<LibraryManagementPortal.ViewModels.BookRequestViewModel>())
                     {
                         <tr>
                             <td>@request.StudentName (#@request.StudentUserId)</td>
                             <td>@request.BookTitle</td>
-                            <td>@DateTime.Today.ToString("dd MMM yyyy")</td>
+                            <td>@request.RequestDate.ToString("dd MMM yyyy")</td>
                             <td>@request.PreferredDueDate.ToString("yyyy-MM-dd")</td>
+                            <td>@(request.IssueDate?.ToString("yyyy-MM-dd") ?? "—")</td>
                             <td>@(request.ReturnDate?.ToString("yyyy-MM-dd") ?? "—")</td>
                             <td>
                                 <span class="badge @(request.Status == "Approved" ? "badge-success" : request.Status == "Rejected" ? "badge-danger" : request.Status == "Returned" ? "badge-info" : "badge-warning")">@request.Status</span>
@@ -336,7 +337,7 @@
                             }
                             <td>
                                 <span class="badge @(fine.IsPaid ? "badge-success" : "badge-warning")">
-                                    @(fine.IsPaid ? $"Paid ({((DateTime?)fine.PaidDate)?.ToString("yyyy-MM-dd")})" : "Pending")
+                                    @(fine.IsPaid ? "Paid" : "Pending")
                                 </span>
                             </td>
                             <td>
