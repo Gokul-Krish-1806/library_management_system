@@ -12,8 +12,7 @@ BEGIN
         PreferredDueDate DATE NOT NULL,
         FinalDueDate DATE NULL,
         IssueDate DATE NULL,
-        Status VARCHAR(20) NOT NULL DEFAULT 'Pending',
-        AdminRemarks NVARCHAR(500) NULL
+        Status VARCHAR(20) NOT NULL DEFAULT 'Pending'
     );
 END;
 GO
@@ -72,7 +71,7 @@ CREATE OR ALTER PROCEDURE dbo.Student_GetBookRequests @StudentUserId INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT r.RequestId, r.BookId, b.Title AS BookTitle, r.RequestDate, r.PreferredDueDate, r.FinalDueDate, r.IssueDate, i.ReturnDate, r.Status, r.AdminRemarks
+    SELECT r.RequestId, r.BookId, b.Title AS BookTitle, r.RequestDate, r.PreferredDueDate, r.FinalDueDate, r.IssueDate, i.ReturnDate, r.Status
     FROM dbo.BookRequests r
     INNER JOIN dbo.Books b ON b.BookId = r.BookId
     OUTER APPLY
@@ -99,7 +98,7 @@ BEGIN
     SET NOCOUNT ON;
     SELECT r.RequestId, r.BookId, b.Title AS BookTitle, r.StudentUserId,
            CONCAT(u.FirstName, ' ', u.LastName) AS StudentName, r.RequestDate,
-           r.PreferredDueDate, r.FinalDueDate, r.IssueDate, i.ReturnDate, r.Status, r.AdminRemarks
+           r.PreferredDueDate, r.FinalDueDate, r.IssueDate, i.ReturnDate, r.Status
     FROM dbo.BookRequests r
     INNER JOIN dbo.Books b ON b.BookId = r.BookId
     INNER JOIN dbo.Users u ON u.UserId = r.StudentUserId
@@ -122,7 +121,7 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.Admin_ApproveBookRequest
-    @RequestId INT, @DueDate DATE, @AdminRemarks NVARCHAR(500) = NULL
+    @RequestId INT, @DueDate DATE
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
@@ -136,7 +135,7 @@ BEGIN
         IF @DueDate < CAST(GETDATE() AS DATE) THROW 50034, 'Due date cannot be earlier than today.', 1;
         INSERT dbo.BookIssues (CopyId, StudentId, IssueDate, DueDate) VALUES (@CopyId, @StudentUserId, CAST(GETDATE() AS DATE), @DueDate);
         UPDATE dbo.BookCopies SET Status = 'Issued' WHERE CopyId = @CopyId;
-        UPDATE dbo.BookRequests SET Status = 'Approved', FinalDueDate = @DueDate, IssueDate = CAST(GETDATE() AS DATE), AdminRemarks = @AdminRemarks WHERE RequestId = @RequestId;
+        UPDATE dbo.BookRequests SET Status = 'Approved', FinalDueDate = @DueDate, IssueDate = CAST(GETDATE() AS DATE) WHERE RequestId = @RequestId;
         COMMIT;
     END TRY
     BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK; THROW; END CATCH
@@ -144,11 +143,11 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.Admin_RejectBookRequest
-    @RequestId INT, @DueDate DATE = NULL, @AdminRemarks NVARCHAR(500) = NULL
+    @RequestId INT, @DueDate DATE = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE dbo.BookRequests SET Status = 'Rejected', AdminRemarks = @AdminRemarks WHERE RequestId = @RequestId AND Status = 'Pending';
+    UPDATE dbo.BookRequests SET Status = 'Rejected' WHERE RequestId = @RequestId AND Status = 'Pending';
     IF @@ROWCOUNT = 0 THROW 50032, 'Pending request not found.', 1;
 END;
 GO

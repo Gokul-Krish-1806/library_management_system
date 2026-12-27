@@ -307,7 +307,7 @@ namespace LibraryManagementPortal.Repositories
             }
 
             while (await r.ReadAsync())
-                requests.Add(new BookRequestViewModel { RequestId = Convert.ToInt32(r["RequestId"]), BookId = Convert.ToInt32(r["BookId"]), BookTitle = r["BookTitle"].ToString() ?? "", StudentUserId = Convert.ToInt32(r["StudentUserId"]), StudentName = r["StudentName"].ToString() ?? "", RequestDate = Convert.ToDateTime(r["RequestDate"]), PreferredDueDate = Convert.ToDateTime(r["PreferredDueDate"]), FinalDueDate = r["FinalDueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["FinalDueDate"]), IssueDate = r["IssueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["IssueDate"]), ReturnDate = returnDateOrdinal < 0 || r.IsDBNull(returnDateOrdinal) ? null : r.GetDateTime(returnDateOrdinal), Status = r["Status"].ToString() ?? "Pending", AdminRemarks = r["AdminRemarks"] == DBNull.Value ? null : r["AdminRemarks"].ToString() });
+                requests.Add(new BookRequestViewModel { RequestId = Convert.ToInt32(r["RequestId"]), BookId = Convert.ToInt32(r["BookId"]), BookTitle = r["BookTitle"].ToString() ?? "", StudentUserId = Convert.ToInt32(r["StudentUserId"]), StudentName = r["StudentName"].ToString() ?? "", RequestDate = Convert.ToDateTime(r["RequestDate"]), PreferredDueDate = Convert.ToDateTime(r["PreferredDueDate"]), FinalDueDate = r["FinalDueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["FinalDueDate"]), IssueDate = r["IssueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["IssueDate"]), ReturnDate = returnDateOrdinal < 0 || r.IsDBNull(returnDateOrdinal) ? null : r.GetDateTime(returnDateOrdinal), Status = r["Status"].ToString() ?? "Pending" });
             return requests;
         }
 
@@ -532,7 +532,6 @@ namespace LibraryManagementPortal.Repositories
             await using SqlCommand cmd = new SqlCommand(procedure, conn) { CommandType = CommandType.StoredProcedure };
             cmd.Parameters.Add("@RequestId", SqlDbType.Int).Value = requestId;
             cmd.Parameters.Add("@DueDate", SqlDbType.Date).Value = dueDate?.Date ?? (object)DBNull.Value;
-            cmd.Parameters.Add("@AdminRemarks", SqlDbType.NVarChar, 500).Value = string.IsNullOrWhiteSpace(remarks) ? DBNull.Value : remarks.Trim();
             try { await cmd.ExecuteNonQueryAsync(); }
             catch (SqlException ex) when (ex.Number is 50030 or 50031 or 50032 or 50034)
             { throw new InvalidOperationException(ex.Message, ex); }

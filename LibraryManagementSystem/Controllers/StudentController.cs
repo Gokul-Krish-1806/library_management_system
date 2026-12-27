@@ -151,7 +151,7 @@ namespace LibraryManagementPortal.Controllers
             await using SqlDataReader r = await cmd.ExecuteReaderAsync();
             int returnDateOrd = GetOrdinalSafe(r, "ReturnDate");
             while (await r.ReadAsync())
-                requests.Add(new BookRequestViewModel { RequestId = Convert.ToInt32(r["RequestId"]), BookId = Convert.ToInt32(r["BookId"]), BookTitle = r["BookTitle"].ToString() ?? "", RequestDate = Convert.ToDateTime(r["RequestDate"]), PreferredDueDate = Convert.ToDateTime(r["PreferredDueDate"]), FinalDueDate = r["FinalDueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["FinalDueDate"]), IssueDate = r["IssueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["IssueDate"]), ReturnDate = returnDateOrd >= 0 && !r.IsDBNull(returnDateOrd) ? Convert.ToDateTime(r.GetValue(returnDateOrd)) : null, Status = r["Status"].ToString() ?? "Pending", AdminRemarks = r["AdminRemarks"] == DBNull.Value ? null : r["AdminRemarks"].ToString() });
+                requests.Add(new BookRequestViewModel { RequestId = Convert.ToInt32(r["RequestId"]), BookId = Convert.ToInt32(r["BookId"]), BookTitle = r["BookTitle"].ToString() ?? "", RequestDate = Convert.ToDateTime(r["RequestDate"]), PreferredDueDate = Convert.ToDateTime(r["PreferredDueDate"]), FinalDueDate = r["FinalDueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["FinalDueDate"]), IssueDate = r["IssueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["IssueDate"]), ReturnDate = returnDateOrd >= 0 && !r.IsDBNull(returnDateOrd) ? Convert.ToDateTime(r.GetValue(returnDateOrd)) : null, Status = r["Status"].ToString() ?? "Pending" });
             return requests;
         }
 
