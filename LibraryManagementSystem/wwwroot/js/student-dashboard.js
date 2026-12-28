@@ -16,7 +16,8 @@
         dashboard: "Student Dashboard",
         library: "Book Status",
         browse: "Browse Books",
-        account: "Account"
+        account: "Account",
+        requests: "Request Status"
     };
 
     document.querySelectorAll("img[data-fallback]").forEach(function (img) {
@@ -144,6 +145,18 @@
 
     const hashSection = window.location.hash.replace("#", "");
     const querySection = new URLSearchParams(window.location.search).get("tab");
+    const legacyRoutes = {
+        dashboard: "Index",
+        account: "Account",
+        browse: "BorrowBooks",
+        library: "RequestStatus"
+    };
+
+    if (hashSection && legacyRoutes[hashSection]) {
+        window.location.replace(`/Student/${legacyRoutes[hashSection]}`);
+        return;
+    }
+
     const pageSection = document.querySelector("[data-section-panel]")?.dataset.sectionPanel;
     const initialSection = hashSection || querySection || pageSection || "dashboard";
     activateSection(initialSection, Boolean(querySection && !hashSection));
