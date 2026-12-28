@@ -71,7 +71,7 @@
                     @foreach (var request in Model?.BookRequests ?? Enumerable.Empty<LibraryManagementPortal.ViewModels.BookRequestViewModel>())
                     {
                         <tr>
-                            <td>@request.StudentName (#@request.StudentUserId)</td>
+                            <td>@request.StudentName</td>
                             <td>@request.BookTitle</td>
                             <td>@request.RequestDate.ToString("dd MMM yyyy")</td>
                             <td>@request.PreferredDueDate.ToString("yyyy-MM-dd")</td>
