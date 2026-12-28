@@ -244,12 +244,26 @@ body {
 .main-content {
     flex: 1;
     width: 100%;
-    max-width: 1320px;
+    max-width: none;
     margin: 0 auto;
+    background-image: url('/images/Student_image.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #172033;
 }
 
 .content {
     padding: 24px;
+    background: transparent;
+}
+
+.main-content .panel,
+.main-content .card,
+.main-content .table-container,
+.main-content .book-status-panel,
+.main-content .stat-card {
+    background: rgba(255, 255, 255, 0.88);
 }
 
 .student-section {
@@ -369,6 +383,18 @@ body {
         color: var(--muted);
         font-size: 0.9rem;
     }
+
+.borrow-books-description {
+    color: #000000 !important;
+}
+
+.request-status-description {
+    color: #000000 !important;
+}
+
+.account-description {
+    color: #000000 !important;
+}
 
 .inline-form {
     display: inline-flex;
