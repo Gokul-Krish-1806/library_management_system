@@ -111,7 +111,7 @@
         document.querySelectorAll(".panel.is-visible .searchable-table tbody tr").forEach((row) => {
             if (row.closest("#activeIssuesTable")) return;
             const isRequestRow = row.closest("#bookRequestsTable");
-            const statusText = row.cells[5]?.textContent.trim().toLowerCase() || "";
+            const statusText = row.cells[6]?.textContent.trim().toLowerCase() || "";
             const isFineRow = row.closest("#finesTable");
             const fineStatus = row.dataset.fineStatus || "";
             const matchesQuery = !query || row.textContent.toLowerCase().includes(query);
