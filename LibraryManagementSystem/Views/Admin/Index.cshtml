@@ -289,7 +289,6 @@
             <table class="data-table searchable-table" id="finesTable">
                 <thead>
                     <tr>
-                        <th>Student ID</th>
                         <th>Student</th>
                         <th>Book</th>
                         <th>Amount</th>
@@ -317,7 +316,6 @@
                         if (fineFilter == "paid" && !fine.IsPaid) continue;
                         if (fineFilter == "pending" && fine.IsPaid) continue;
                         <tr data-fine-status="@(fine.IsPaid ? "paid" : "pending")">
-                            <td>@(fine.StudentUserId > 0 ? $"#{fine.StudentUserId}" : "—")</td>
                             <td>@fine.StudentName</td>
                             <td>@fine.BookTitle</td>
                             <td>&#8377;@(((decimal)fine.Amount).ToString("N2"))</td>

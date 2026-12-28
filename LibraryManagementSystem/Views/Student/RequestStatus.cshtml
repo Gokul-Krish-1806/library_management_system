@@ -1,0 +1,53 @@
+@model LibraryManagementPortal.ViewModels.StudentPortalViewModel
+@using System.Collections.Generic
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Request Status";
+    Layout = "_StudentLayout";
+    var requests = Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>();
+}
+
+<div class="student-section is-active" data-section-panel="requests">
+    <div class="section-heading">
+        <div>
+            <h2>Request Status</h2>
+            <p>Track pending, approved, rejected, and returned book requests.</p>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Requested</th>
+                    <th>Preferred Due Date</th>
+                    <th>Final Due Date</th>
+                    <th>Returned Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (requests.Count > 0)
+                {
+                    foreach (var request in requests.OrderByDescending(request => request.RequestDate))
+                    {
+                        <tr>
+                            <td>@request.BookTitle</td>
+                            <td>@request.RequestDate.ToString("dd MMM yyyy")</td>
+                            <td>@request.PreferredDueDate.ToString("dd MMM yyyy")</td>
+                            <td>@(request.FinalDueDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                            <td>@(request.ReturnDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                            <td><span class="status">@request.Status</span></td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="6">No book requests submitted.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

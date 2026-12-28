@@ -1,0 +1,43 @@
+@model LibraryManagementPortal.ViewModels.StudentPortalViewModel
+@using System.Collections.Generic
+@using System.Linq
+
+@{
+    ViewData["Title"] = "My Account";
+    Layout = "_StudentLayout";
+    var issuedBooks = Model?.IssuedBooks ?? new List<LibraryManagementPortal.ViewModels.StudentIssuedBookViewModel>();
+    int overdueCount = issuedBooks.Count(book =>
+        string.Equals(book.Status, "Overdue", StringComparison.OrdinalIgnoreCase) ||
+        book.DueDate.Date < DateTime.Today);
+    decimal pendingFine = Model?.PendingFine ?? 0m;
+    string studentName = User.Identity?.Name ?? "Student";
+}
+
+<div class="student-section is-active" data-section-panel="account">
+    <div class="section-heading">
+        <div>
+            <h2>Account</h2>
+            <p>View your student account information.</p>
+        </div>
+    </div>
+
+    <div class="account-grid">
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Profile Information</h2>
+                <i class="fa-solid fa-user-circle"></i>
+            </div>
+            <div class="account-row"><span>Name</span><strong>@studentName</strong></div>
+            <div class="account-row"><span>Role</span><strong>Student</strong></div>
+        </div>
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Account Summary</h2>
+                <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div class="account-row"><span>Issued books</span><strong>@issuedBooks.Count</strong></div>
+            <div class="account-row"><span>Overdue books</span><strong>@overdueCount</strong></div>
+            <div class="account-row"><span>Pending fine</span><strong>&#8377;@pendingFine.ToString("N2")</strong></div>
+        </div>
+    </div>
+</div>

@@ -9,13 +9,11 @@ using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
 // ==========================================
 // 1. MVC SERVICES
 // ==========================================
 
 builder.Services.AddControllersWithViews();
-
 
 // ==========================================
 // 2. ANTIFORGERY CONFIGURATION
@@ -26,27 +24,21 @@ builder.Services.AddAntiforgery(options =>
     options.HeaderName = "RequestVerificationToken";
 });
 
-
 // ==========================================
 // 3. DATABASE CONNECTION
 // ==========================================
 
 builder.Services.AddScoped<DbConnection>();
 
-
 // ==========================================
 // 4. REPOSITORY PATTERN - DEPENDENCY INJECTION
 // ==========================================
 
-// User Repository
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
-// Admin Repository
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 
-// Student Repository
 builder.Services.AddScoped<IStudentRepository, StudentRepository>();
-
 
 // ==========================================
 // 5. PASSWORD HASHER
@@ -55,7 +47,6 @@ builder.Services.AddScoped<IStudentRepository, StudentRepository>();
 builder.Services.AddScoped<
     IPasswordHasher<ApplicationUser>,
     PasswordHasher<ApplicationUser>>();
-
 
 // ==========================================
 // 6. COOKIE AUTHENTICATION
@@ -67,7 +58,8 @@ builder.Services.AddAuthentication(
     {
         options.LoginPath = "/Account/Login";
 
-        options.AccessDeniedPath = "/Home/StatusCode/403";
+        options.AccessDeniedPath =
+            "/Home/HandleStatusCode?code=403";
 
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
 
@@ -77,11 +69,29 @@ builder.Services.AddAuthentication(
 
         options.Cookie.IsEssential = true;
 
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SecurePolicy =
+            CookieSecurePolicy.Always;
 
         options.Cookie.Name = "LibraryPortal.Auth";
-    });
 
+        // Return 401 instead of redirecting to Login
+        options.Events.OnRedirectToLogin = context =>
+        {
+            context.Response.StatusCode =
+                StatusCodes.Status401Unauthorized;
+
+            return Task.CompletedTask;
+        };
+
+        // Return 403 instead of redirecting to AccessDeniedPath
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode =
+                StatusCodes.Status403Forbidden;
+
+            return Task.CompletedTask;
+        };
+    });
 
 // ==========================================
 // 7. AUTHORIZATION
@@ -89,13 +99,11 @@ builder.Services.AddAuthentication(
 
 builder.Services.AddAuthorization();
 
-
 // ==========================================
 // 8. BUILD APPLICATION
 // ==========================================
 
 var app = builder.Build();
-
 
 // ==========================================
 // 9. ERROR HANDLING
@@ -108,8 +116,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseStatusCodePagesWithReExecute("/Home/StatusCode/{0}");
-
+// Handle HTTP status codes
+app.UseStatusCodePagesWithReExecute(
+    "/Home/HandleStatusCode",
+    "?code={0}");
 
 // ==========================================
 // 10. MIDDLEWARE PIPELINE
@@ -126,7 +136,6 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
-
 // ==========================================
 // 11. DEFAULT ROUTE
 // ==========================================
@@ -134,7 +143,6 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
-
 
 // ==========================================
 // 12. RUN APPLICATION

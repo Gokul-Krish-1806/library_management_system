@@ -1,0 +1,78 @@
+@model LibraryManagementPortal.ViewModels.StudentPortalViewModel
+
+@using System.Collections.Generic
+@{
+    ViewData["Title"] = "Borrow Books";
+    Layout = "_StudentLayout";
+    string defaultCover = Url.Content("~/images/default-book.png");
+    var catalogBooks = Model?.CatalogBooks ?? new List<LibraryManagementPortal.ViewModels.StudentCatalogBookViewModel>();
+}
+
+<div class="student-section is-active" data-section-panel="browse">
+    <div class="section-heading">
+        <div>
+            <h2>Borrow Books</h2>
+            <p>Browse all titles, covers, categories, and live copy counts.</p>
+        </div>
+        <div class="catalog-toolbar">
+            <div class="catalog-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="catalogBookSearch" placeholder="Search title, author, category..." autocomplete="off" />
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container catalog-table-container">
+        <table class="catalog-table" id="fullCatalogTable">
+            <thead>
+                <tr>
+                    <th>Cover</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Available / Total</th>
+                    <th>Request Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (catalogBooks.Count == 0)
+                {
+                    <tr><td colspan="6">No books found in the catalog.</td></tr>
+                }
+                else
+                {
+                    foreach (var book in catalogBooks)
+                    {
+                        string coverSrc = string.IsNullOrWhiteSpace(book.CoverImageUrl) ? defaultCover : book.CoverImageUrl;
+                        <tr class="searchable-row searchable-card">
+                            <td>
+                                <img src="@coverSrc" alt="@book.Title" class="catalog-table-cover" width="44" height="58" loading="lazy" data-fallback="@defaultCover" />
+                            </td>
+                            <td class="book-title-cell">@book.Title</td>
+                            <td>@book.Author</td>
+                            <td>@book.Category</td>
+                            <td class="stock-cell">@book.AvailableCopies / @book.TotalCopies</td>
+                            <td>
+                                @if (book.AvailableCopies > 0)
+                                {
+                                    <form asp-action="RequestBook" method="post" class="inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="bookId" value="@book.BookId" />
+                                        <input type="date" name="preferredDueDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@DateTime.Today.AddDays(14).ToString("yyyy-MM-dd")" required />
+                                        <button type="submit" class="btn btn-sm btn-primary">Request</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="muted-note">Unavailable</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<p id="noBooksMessage" class="no-results" hidden>No matching books found.</p>

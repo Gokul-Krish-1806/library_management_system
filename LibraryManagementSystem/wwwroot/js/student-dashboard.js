@@ -144,6 +144,7 @@
 
     const hashSection = window.location.hash.replace("#", "");
     const querySection = new URLSearchParams(window.location.search).get("tab");
-    const initialSection = hashSection || querySection || "dashboard";
+    const pageSection = document.querySelector("[data-section-panel]")?.dataset.sectionPanel;
+    const initialSection = hashSection || querySection || pageSection || "dashboard";
     activateSection(initialSection, Boolean(querySection && !hashSection));
 });

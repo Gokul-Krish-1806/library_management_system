@@ -29,13 +29,36 @@ namespace LibraryManagementPortal.Controllers
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> Index()
         {
+            return View(await LoadStudentPageAsync());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Account()
+        {
+            return View(await LoadStudentPageAsync());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> BorrowBooks()
+        {
+            return View(await LoadStudentPageAsync());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> RequestStatus()
+        {
+            return View(await LoadStudentPageAsync());
+        }
+
+        private async Task<StudentPortalViewModel> LoadStudentPageAsync()
+        {
             Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
             Response.Headers["Pragma"] = "no-cache";
             Response.Headers["Expires"] = "0";
 
-            int userId = GetCurrentUserId();
-            var vm = await LoadPortalAsync(userId);
-            return View(vm);
+            StudentPortalViewModel viewModel = await LoadPortalAsync(GetCurrentUserId());
+            ViewBag.HasStudentAlert = viewModel.OverdueCount > 0 || viewModel.PendingFine > 0m;
+            return viewModel;
         }
 
         private int GetCurrentUserId()
@@ -162,7 +185,7 @@ namespace LibraryManagementPortal.Controllers
             if (bookId <= 0 || preferredDueDate.Date < DateTime.Today)
             {
                 TempData["ErrorMessage"] = "Select a valid preferred due date.";
-                return RedirectToAction(nameof(Index), new { tab = "browse" });
+                return RedirectToAction(nameof(BorrowBooks));
             }
 
             try
@@ -171,7 +194,7 @@ namespace LibraryManagementPortal.Controllers
                 TempData["SuccessMessage"] = "Book request submitted for admin approval.";
             }
             catch (InvalidOperationException ex) { TempData["ErrorMessage"] = ex.Message; }
-            return RedirectToAction(nameof(Index), new { tab = "browse" });
+            return RedirectToAction(nameof(BorrowBooks));
         }
 
         private static int GetOrdinalSafe(IDataRecord record, string columnName)

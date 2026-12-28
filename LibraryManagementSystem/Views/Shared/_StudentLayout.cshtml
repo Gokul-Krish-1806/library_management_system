@@ -1,9 +1,6 @@
 ﻿@using System.Security.Claims
 @{
     string studentName = User.Identity?.Name ?? "Student";
-    string studentId = ViewBag.StudentUserId?.ToString()
-        ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
-        ?? "0";
     bool hasAlert = ViewBag.HasStudentAlert is bool flag && flag;
 }
 <!DOCTYPE html>
@@ -26,16 +23,16 @@
                 </a>
 
                 <nav class="nav-links" aria-label="Student sections">
-                    <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                    <a asp-controller="Student" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
                         <i class="fa-solid fa-house"></i><span>Dashboard</span>
                     </a>
-                    <a href="#account" class="nav-item" data-section="account">
+                    <a asp-controller="Student" asp-action="Account" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Account" ? "active" : "")">
                         <i class="fa-solid fa-user-circle"></i><span>Account</span>
                     </a>
-                    <a href="#browse" class="nav-item" data-section="browse">
+                    <a asp-controller="Student" asp-action="BorrowBooks" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "BorrowBooks" ? "active" : "")">
                         <i class="fa-solid fa-book"></i><span>Browse Books</span>
                     </a>
-                    <a href="#library" class="nav-item" data-section="library">
+                    <a asp-controller="Student" asp-action="RequestStatus" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "RequestStatus" ? "active" : "")">
                         <i class="fa-solid fa-book-open"></i><span>Book Status</span>
                     </a>                    
                 </nav>
@@ -54,11 +51,11 @@
                     <button type="button"
                             class="student-chip"
                             id="studentMenuBtn"
-                            title="Student ID #@studentId"
+                            title="Student account"
                             aria-expanded="false"
                             aria-controls="studentMenuDropdown">
                         <i class="fa-solid fa-user"></i>
-                        <span>@studentName (#@studentId)</span>
+                        <span>@studentName</span>
                         <i class="fa-solid fa-chevron-down chevron"></i>
                     </button>
 
