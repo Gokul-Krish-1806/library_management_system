@@ -17,12 +17,21 @@
     <div class="dashboard-container">
         <header class="top-navbar">
             <div class="nav-left">
+                <button type="button"
+                        class="mobile-nav-toggle"
+                        id="menuToggle"
+                        aria-label="Toggle navigation"
+                        aria-controls="sidebar"
+                        aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
                 <a asp-controller="Home" asp-action="Index" class="brand">
                     <i class="fa-solid fa-book-open"></i>
                     <span>Book Nest</span>
                 </a>
 
-                <nav class="nav-links" aria-label="Student sections">
+                <nav class="nav-links" id="sidebar" aria-label="Student sections">
                     <a asp-controller="Student" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
                         <i class="fa-solid fa-house"></i><span>Dashboard</span>
                     </a>
@@ -37,6 +46,8 @@
                     </a>                    
                 </nav>
             </div>
+
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
             <div class="nav-right">
                 <button type="button" class="notification-btn" id="notificationBtn" title="Notifications" aria-label="Notifications">

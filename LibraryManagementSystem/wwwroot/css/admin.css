@@ -73,6 +73,7 @@
     border: 0;
     background: transparent;
     color: var(--text);
+    overflow-x: hidden;
     font: inherit;
     font-size: 1.1rem;
     font-weight: 600;
@@ -656,6 +657,7 @@ select {
         transform: translateX(-100%);
         transition: transform 0.2s ease;
         z-index: 40;
+        overflow-y: auto;
     }
 
         .sidebar.is-open {
@@ -666,9 +668,108 @@ select {
         display: inline-flex;
     }
 
+    .main-content {
+        min-width: 0;
+        padding: 16px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .topbar-left,
+    .topbar-actions,
+    .search-box {
+        min-width: 0;
+    }
+
+    .topbar-actions,
+    .topbar-actions .search-box {
+        width: 100%;
+    }
+
+    .search-box input {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .nav-dropdown-menu {
+        position: static;
+        min-width: 0;
+        margin: 0 0 0 24px;
+        box-shadow: none;
+        background: #172033;
+    }
+
+    .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .card,
+    .kpi-card {
+        min-width: 0;
+    }
+
     .student-management {
         padding: 16px !important;
     }
+
+@media (max-width: 520px) {
+    .main-content {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .topbar h1 {
+        font-size: 1.25rem;
+    }
+
+    .muted {
+        font-size: 0.8rem;
+    }
+
+    .card,
+    .kpi-card {
+        padding: 14px;
+    }
+
+    .card-head,
+    .admin-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .kpi-value {
+        font-size: 1.2rem;
+    }
+
+    .actions-cell,
+    .request-decision,
+    .actions-cell .inline-form {
+        flex-wrap: wrap;
+    }
+
+    .actions-cell input[type="file"] {
+        max-width: 100%;
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .modal-actions .btn {
+        width: 100%;
+    }
+}
 
     .student-management .card-body {
         padding: 0;

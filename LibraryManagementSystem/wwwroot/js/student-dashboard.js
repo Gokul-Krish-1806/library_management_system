@@ -32,6 +32,7 @@
     function closeMobileSidebar() {
         sidebar?.classList.remove("show");
         overlay?.classList.remove("show");
+        menuToggle?.setAttribute("aria-expanded", "false");
     }
 
     function closeStudentMenu() {
@@ -40,8 +41,9 @@
     }
 
     menuToggle?.addEventListener("click", function () {
-        sidebar?.classList.toggle("show");
-        overlay?.classList.toggle("show");
+        const isOpen = sidebar?.classList.toggle("show") ?? false;
+        overlay?.classList.toggle("show", isOpen);
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
     overlay?.addEventListener("click", closeMobileSidebar);

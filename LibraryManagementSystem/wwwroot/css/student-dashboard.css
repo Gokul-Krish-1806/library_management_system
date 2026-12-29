@@ -22,6 +22,23 @@ body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
+    overflow-x: hidden;
+}
+
+.mobile-nav-toggle {
+    display: none;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    width: 38px;
+    height: 38px;
+    cursor: pointer;
+}
+
+.sidebar-overlay {
+    display: none;
 }
 
 .dashboard-container {
@@ -757,16 +774,91 @@ tr:last-child td {
         justify-content: flex-end;
         flex-wrap: wrap;
     }
+
+    .content {
+        min-width: 0;
+    }
 }
 
 @media (max-width: 680px) {
-    .nav-links {
+    .top-navbar {
+        display: block;
+        position: sticky;
+        padding: 10px 12px;
+    }
+
+    .nav-left {
         width: 100%;
-        overflow-x: auto;
-        padding-bottom: 4px;
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+
+    .mobile-nav-toggle {
+        display: inline-block;
+    }
+
+    .nav-right {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        width: auto;
+    }
+
+    .nav-right .search-box {
+        display: none;
+    }
+
+    .brand {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nav-links {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        bottom: 0;
+        z-index: 110;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: min(290px, 86vw);
+        padding: 14px;
+        background: var(--nav-bg);
+        box-shadow: 8px 0 20px rgba(15, 23, 42, 0.22);
+        transform: translateX(-105%);
+        transition: transform 0.2s ease;
+        overflow-y: auto;
+    }
+
+    .nav-links.show {
+        transform: translateX(0);
+    }
+
+    .nav-item {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        inset: 60px 0 0;
+        z-index: 105;
+        display: block;
+        background: rgba(15, 23, 42, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .sidebar-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
     }
 
     .search-box {
+        min-width: 0;
         flex: 1;
     }
 
@@ -775,7 +867,58 @@ tr:last-child td {
         }
 
     .student-menu {
+        display: block;
+    }
+
+    .student-chip span {
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .content {
+        padding: 14px 12px;
+    }
+
+    .welcome-section {
+        align-items: flex-start;
+        padding: 18px;
+    }
+
+    .welcome-icon {
         display: none;
+    }
+
+    .stats-grid,
+    .bottom-grid,
+    .account-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    .catalog-toolbar,
+    .catalog-search-box {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .table-container,
+    .request-table-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 620px;
     }
 }
 .catalog-toolbar {
