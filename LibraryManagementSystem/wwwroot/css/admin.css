@@ -13,6 +13,16 @@
     --radius: 12px;
 }
 
+.fine-filter {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.fine-filter input {
+    max-width: 320px;
+}
+
 .nav-dropdown {
     position: relative;
 }
@@ -792,5 +802,21 @@ select {
 
     .panel {
         display: block !important;
+    }
+
+    body.print-fines-only .panel:not([data-panel="fines"]) {
+        display: none !important;
+    }
+
+    body.print-fines-only .admin-footer {
+        display: none;
+    }
+
+    body.print-requests-only .panel:not([data-panel="requests"]) {
+        display: none !important;
+    }
+
+    body.print-requests-only .admin-footer {
+        display: none;
     }
 }

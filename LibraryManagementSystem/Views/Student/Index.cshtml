@@ -6,7 +6,7 @@
     Layout = "_StudentLayout";
     var catalogBooks = Model?.CatalogBooks ?? new List<LibraryManagementPortal.ViewModels.StudentCatalogBookViewModel>();
     var issuedBooks = Model?.IssuedBooks ?? new List<LibraryManagementPortal.ViewModels.StudentIssuedBookViewModel>();
-    var upcomingDues = issuedBooks.OrderBy(book => book.DueDate).Take(3).ToList();
+    var upcomingDues = issuedBooks.OrderBy(book => book.DueDate).ToList();
     string studentName = User.Identity?.Name ?? "Student";
     int issuedCount = issuedBooks.Count;
     int overdueCount = issuedBooks.Count(book =>

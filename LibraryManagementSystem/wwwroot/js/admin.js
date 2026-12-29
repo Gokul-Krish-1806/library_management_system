@@ -18,6 +18,8 @@
     const clearIssueSearch = document.getElementById("clearIssueSearch");
     const activeIssuesTable = document.getElementById("activeIssuesTable");
     const noActiveIssuesMatch = document.getElementById("noActiveIssuesMatch");
+    const finesFilterSearch = document.getElementById("finesFilterSearch");
+    const finesStatusFilter = document.getElementById("finesStatusFilter");
 
     const tabTitles = {
         dashboard: "Admin Dashboard",
@@ -120,6 +122,16 @@
             row.style.display = matchesQuery && matchesStatus && matchesFineFilter ? "" : "none";
         });
 
+        const fineQuery = (finesFilterSearch?.value || "").trim().toLowerCase();
+        const fineStatus = (finesStatusFilter?.value || "").trim().toLowerCase();
+        document.querySelectorAll("#finesTable tbody tr").forEach((row) => {
+            const rowText = row.textContent.toLowerCase();
+            const matchesGlobalQuery = !query || rowText.includes(query);
+            const matchesQuery = !fineQuery || rowText.includes(fineQuery);
+            const matchesStatus = !fineStatus || row.dataset.fineStatus === fineStatus;
+            row.style.display = matchesGlobalQuery && matchesQuery && matchesStatus ? "" : "none";
+        });
+
         if (globalSearch && issueStudentSearch && document.activeElement === globalSearch) {
             issueStudentSearch.value = globalSearch.value;
         }
@@ -131,10 +143,19 @@
     }
 
     requestStatusFilter?.addEventListener("change", applySearchFilter);
+    finesFilterSearch?.addEventListener("input", applySearchFilter);
+    finesStatusFilter?.addEventListener("change", applySearchFilter);
 
     finesNavToggle?.addEventListener("click", () => {
         const isOpen = finesNav?.classList.toggle("is-open") ?? false;
         finesNavToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    finesNav?.querySelectorAll(".nav-dropdown-menu a").forEach((link) => {
+        link.addEventListener("click", () => {
+            finesNav.classList.remove("is-open");
+            finesNavToggle?.setAttribute("aria-expanded", "false");
+        });
     });
 
     finesToggle?.addEventListener("click", () => {
@@ -243,7 +264,52 @@
         if (e.target === editModal) setModalOpen(false);
     });
 
+    document.getElementById("downloadFinesExcel")?.addEventListener("click", () => {
+        const table = document.getElementById("finesTable");
+        if (!table) return;
+
+        const rows = [...table.querySelectorAll("tr")]
+            .filter((row) => row.style.display !== "none")
+            .map((row) => [...row.children].map((cell) => cell.textContent.trim()));
+        const worksheet = rows.map((row) =>
+            `<tr>${row.map((value) => `<td>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</td>`).join("")}</tr>`
+        ).join("");
+        const workbook = `<table>${worksheet}</table>`;
+        const blob = new Blob(["\ufeff", workbook], { type: "application/vnd.ms-excel" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "book-nest-fines.xls";
+        link.click();
+        URL.revokeObjectURL(link.href);
+    });
+
+    document.getElementById("downloadRequestsExcel")?.addEventListener("click", () => {
+        const table = document.getElementById("bookRequestsTable");
+        if (!table) return;
+
+        const rows = [...table.querySelectorAll("tr")]
+            .filter((row) => row.style.display !== "none")
+            .map((row) => [...row.children].map((cell) => cell.textContent.trim()));
+        const worksheet = rows.map((row) =>
+            `<tr>${row.map((value) => `<td>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</td>`).join("")}</tr>`
+        ).join("");
+        const blob = new Blob(["\ufeff", `<table>${worksheet}</table>`], { type: "application/vnd.ms-excel" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "book-nest-requests.xls";
+        link.click();
+        URL.revokeObjectURL(link.href);
+    });
+
     document.getElementById("printReportBtn")?.addEventListener("click", () => {
+        body.classList.add("print-fines-only");
+        window.addEventListener("afterprint", () => body.classList.remove("print-fines-only"), { once: true });
+        window.print();
+    });
+
+    document.getElementById("printRequestsBtn")?.addEventListener("click", () => {
+        body.classList.add("print-requests-only");
+        window.addEventListener("afterprint", () => body.classList.remove("print-requests-only"), { once: true });
         window.print();
     });
 

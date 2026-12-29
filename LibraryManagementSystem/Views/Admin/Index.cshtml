@@ -53,16 +53,24 @@
     <div class="card">
         <div class="card-head">
             <h2>Book Requests</h2>
-            <label class="table-filter">
-                <span class="visually-hidden">Filter requests by status</span>
-                <select id="requestStatusFilter" aria-label="Filter requests by status">
-                    <option value="">All statuses</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Rejected">Rejected</option>
-                    <option value="Returned">Returned</option>
-                </select>
-            </label>
+            <div class="report-actions">
+                <label class="table-filter">
+                    <span class="visually-hidden">Filter requests by status</span>
+                    <select id="requestStatusFilter" aria-label="Filter requests by status">
+                        <option value="">All statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Returned">Returned</option>
+                    </select>
+                </label>
+                <button type="button" class="btn btn-sm btn-secondary" id="downloadRequestsExcel">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" id="printRequestsBtn">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                </button>
+            </div>
         </div>
         <div class="table-wrap">
             <table class="data-table searchable-table" id="bookRequestsTable">
@@ -281,9 +289,22 @@
     <div class="card">
         <div class="card-head">
             <h2>@(fineFilter == "paid" ? "Paid Fines" : fineFilter == "pending" ? "Pending Fines" : "Fine History")</h2>
-            <button type="button" class="btn btn-sm btn-secondary" id="printReportBtn">
-                <i class="bi bi-printer"></i> Print Report
-            </button>
+            <div class="report-actions">
+                <button type="button" class="btn btn-sm btn-secondary" id="downloadFinesExcel">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" id="printReportBtn">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                </button>
+            </div>
+        </div>
+        <div class="table-filter fine-filter" aria-label="Filter fines">
+            <input type="search" id="finesFilterSearch" placeholder="Filter by student or book..." autocomplete="off" />
+            <select id="finesStatusFilter" aria-label="Filter fine status">
+                <option value="">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="paid">Paid</option>
+            </select>
         </div>
         <div class="table-wrap">
             <table class="data-table searchable-table" id="finesTable">

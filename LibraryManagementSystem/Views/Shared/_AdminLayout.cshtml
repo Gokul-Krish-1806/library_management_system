@@ -75,11 +75,11 @@
                     <span>Books</span>
                 </a>
 
-                <div class="nav-dropdown @(activeTab == "fines" ? "is-active is-open" : "")" data-fines-nav>
+                <div class="nav-dropdown @(activeTab == "fines" ? "is-active" : "")" data-fines-nav>
                     <button type="button"
                             class="nav-btn nav-dropdown-toggle @(activeTab == "fines" ? "is-active" : "")"
                             data-fines-nav-toggle
-                            aria-expanded="@(activeTab == "fines" ? "true" : "false")">
+                            aria-expanded="false">
                         <i class="bi bi-receipt"></i>
                         <span>Fines</span>
                         <i class="bi bi-chevron-down nav-dropdown-chevron"></i>
