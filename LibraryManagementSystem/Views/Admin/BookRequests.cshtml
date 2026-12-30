@@ -56,5 +56,21 @@
                 </tbody>
             </table>
         </div>
+        @if (Model.TotalRequestPages > 1)
+        {
+            <div class="pagination">
+                @if (Model.CurrentRequestPage > 1)
+                {
+                    <a class="btn btn-sm" asp-action="BookRequests" asp-route-page="@(Model.CurrentRequestPage - 1)">Previous</a>
+                }
+
+                <span>Page @Model.CurrentRequestPage of @Model.TotalRequestPages</span>
+
+                @if (Model.CurrentRequestPage < Model.TotalRequestPages)
+                {
+                    <a class="btn btn-sm" asp-action="BookRequests" asp-route-page="@(Model.CurrentRequestPage + 1)">Next</a>
+                }
+            </div>
+        }
     </div>
 </section>

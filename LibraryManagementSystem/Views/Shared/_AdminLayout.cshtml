@@ -118,29 +118,6 @@
 
             </nav>
 
-            <div class="sidebar-footer">
-
-                <a asp-controller="Account"
-                   asp-action="CreateAdmin"
-                   class="btn btn-ghost">
-                    <i class="bi bi-person-plus"></i>
-                    <span>Create Admin</span>
-                </a>
-
-                <form asp-controller="Account"
-                      asp-action="Logout"
-                      method="post">
-
-                    @Html.AntiForgeryToken()
-
-                    <button type="submit" class="btn btn-danger-outline">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span>Logout</span>
-                    </button>
-
-                </form>
-
-            </div>
         </aside>
 
         <main class="main-content">
@@ -170,14 +147,24 @@
 
                 <div class="topbar-actions">
 
-                    <div class="search-box">
-                        <i class="bi bi-search"></i>
+                    <a asp-controller="Account"
+                       asp-action="CreateAdmin"
+                       class="btn topbar-create-admin">
+                        <i class="bi bi-person-plus"></i>
+                        <span>Create Admin</span>
+                    </a>
 
-                        <input type="search"
-                               id="globalSearch"
-                               placeholder="Filter active table..."
-                               autocomplete="off" />
-                    </div>
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post"
+                          class="topbar-logout-form"
+                          data-confirm="Are you sure you want to logout?">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn topbar-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Logout</span>
+                        </button>
+                    </form>
 
                 </div>
 

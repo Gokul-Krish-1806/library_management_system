@@ -93,7 +93,7 @@ namespace LibraryManagementPortal.Controllers
 
         [HttpGet]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-        public async Task<IActionResult> Index(string tab = "dashboard", string? fineFilter = null)
+        public async Task<IActionResult> Index(string tab = "dashboard", string? fineFilter = null, int page = 1)
         {
             Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
             Response.Headers["Pragma"] = "no-cache";
@@ -112,23 +112,57 @@ namespace LibraryManagementPortal.Controllers
 
             var vm = await _adminRepository.GetDashboardAsync();
 
+            if (string.Equals(tab, "requests", StringComparison.OrdinalIgnoreCase))
+            {
+                var requestsPage = await _adminRepository.GetBookRequestsPageAsync(page, 10);
+                vm.BookRequests = requestsPage.BookRequests;
+                vm.CurrentRequestPage = requestsPage.CurrentRequestPage;
+                vm.TotalRequestPages = requestsPage.TotalRequestPages;
+
+                if (requestsPage.TotalRequestPages > 0 && page > requestsPage.TotalRequestPages)
+                    return RedirectToAction(nameof(Index), new { tab = "requests", page = requestsPage.TotalRequestPages });
+            }
+            else if (string.Equals(tab, "books", StringComparison.OrdinalIgnoreCase))
+            {
+                var booksPage = await _adminRepository.GetBooksPageAsync(page, 10);
+                vm.Books = booksPage.Books;
+                vm.CurrentPage = booksPage.CurrentPage;
+                vm.TotalPages = booksPage.TotalPages;
+                vm.TotalBookCount = booksPage.TotalBookCount;
+
+                if (booksPage.TotalPages > 0 && page > booksPage.TotalPages)
+                    return RedirectToAction(nameof(Index), new { tab = "books", page = booksPage.TotalPages });
+            }
+
             return View(vm);
         }
 
         [HttpGet]
-        public async Task<IActionResult> BookRequests()
+        public async Task<IActionResult> BookRequests(int page = 1)
         {
             ViewBag.ActiveTab = "requests";
             ViewData["Title"] = "Book Requests";
-            return View(await _adminRepository.GetDashboardAsync());
+
+            var requestsPage = await _adminRepository.GetBookRequestsPageAsync(page, 10);
+
+            if (requestsPage.TotalRequestPages > 0 && page > requestsPage.TotalRequestPages)
+                return RedirectToAction(nameof(BookRequests), new { page = requestsPage.TotalRequestPages });
+
+            return View(requestsPage);
         }
 
         [HttpGet]
-        public async Task<IActionResult> Books()
+        public async Task<IActionResult> Books(int page = 1)
         {
             ViewBag.ActiveTab = "books";
             ViewData["Title"] = "Book Management";
-            return View(await _adminRepository.GetDashboardAsync());
+
+            var dashboard = await _adminRepository.GetBooksPageAsync(page, 10);
+
+            if (dashboard.TotalPages > 0 && page > dashboard.TotalPages)
+                return RedirectToAction(nameof(Books), new { page = dashboard.TotalPages });
+
+            return View(dashboard);
         }
 
         [HttpGet]

@@ -6,38 +6,56 @@
     ViewData["Title"] = "My Account";
     Layout = "_StudentLayout";
     var issuedBooks = Model?.IssuedBooks ?? new List<LibraryManagementPortal.ViewModels.StudentIssuedBookViewModel>();
+    var bookRequests = Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>();
     int overdueCount = issuedBooks.Count(book =>
         string.Equals(book.Status, "Overdue", StringComparison.OrdinalIgnoreCase) ||
         book.DueDate.Date < DateTime.Today);
     decimal pendingFine = Model?.PendingFine ?? 0m;
     string studentName = User.Identity?.Name ?? "Student";
+    int returnedBooks = bookRequests.Count(request => string.Equals(request.Status, "Returned", StringComparison.OrdinalIgnoreCase));
 }
 
 <div class="student-section is-active" data-section-panel="account">
     <div class="section-heading">
         <div>
-            <h2>Account</h2>
-            <p class="account-description">View your student account information.</p>
+            <h2>My Account</h2>
+            <p class="account-description">View your profile and library account activity.</p>
         </div>
     </div>
 
-    <div class="account-grid">
-        <div class="panel">
-            <div class="panel-heading">
-                <h2>Profile Information</h2>
-                <i class="fa-solid fa-user-circle"></i>
+    <div class="account-overview panel">
+        <div class="account-profile">
+            <div class="account-avatar" aria-hidden="true">
+                <i class="fa-regular fa-user"></i>
             </div>
-            <div class="account-row"><span>Name</span><strong>@studentName</strong></div>
-            <div class="account-row"><span>Role</span><strong>Student</strong></div>
+            <div class="account-profile-details">
+                <h3>@studentName</h3>
+                <p>Student Account</p>
+            </div>
         </div>
-        <div class="panel">
-            <div class="panel-heading">
-                <h2>Account Summary</h2>
-                <i class="fa-solid fa-chart-pie"></i>
+
+        <div class="account-divider"></div>
+
+        <div class="account-statistics">
+            <h3>Account Statistics</h3>
+            <div class="account-stat-grid">
+                <div class="account-stat">
+                    <strong>@issuedBooks.Count</strong>
+                    <span>Issued Books</span>
+                </div>
+                <div class="account-stat">
+                    <strong>@returnedBooks</strong>
+                    <span>Returned Books</span>
+                </div>
+                <div class="account-stat">
+                    <strong>@overdueCount</strong>
+                    <span>Overdue Books</span>
+                </div>
+                <div class="account-stat">
+                    <strong>&#8377;@pendingFine.ToString("N2")</strong>
+                    <span>Pending Fine</span>
+                </div>
             </div>
-            <div class="account-row"><span>Issued books</span><strong>@issuedBooks.Count</strong></div>
-            <div class="account-row"><span>Overdue books</span><strong>@overdueCount</strong></div>
-            <div class="account-row"><span>Pending fine</span><strong>&#8377;@pendingFine.ToString("N2")</strong></div>
         </div>
     </div>
 </div>

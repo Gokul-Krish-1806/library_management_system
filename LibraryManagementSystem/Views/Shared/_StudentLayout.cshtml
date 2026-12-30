@@ -41,9 +41,17 @@
                     <a asp-controller="Student" asp-action="BorrowBooks" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "BorrowBooks" ? "active" : "")">
                         <i class="fa-solid fa-book"></i><span>Browse Books</span>
                     </a>
-                    <a asp-controller="Student" asp-action="RequestStatus" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "RequestStatus" ? "active" : "")">
-                        <i class="fa-solid fa-book-open"></i><span>Book Status</span>
-                    </a>                    
+                    <div class="nav-status-menu">
+                        <a asp-controller="Student" asp-action="RequestStatus" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "RequestStatus" ? "active" : "")">
+                            <i class="fa-solid fa-book-open"></i><span>Book Status</span><i class="fa-solid fa-chevron-down nav-status-chevron"></i>
+                        </a>
+                        <div class="nav-status-dropdown" aria-label="Book request statuses">
+                            <a asp-controller="Student" asp-action="RequestStatus" asp-route-status="Pending">Pending</a>
+                            <a asp-controller="Student" asp-action="RequestStatus" asp-route-status="Approved">Approved</a>
+                            <a asp-controller="Student" asp-action="RequestStatus" asp-route-status="Rejected">Rejected</a>
+                            <a asp-controller="Student" asp-action="RequestStatus" asp-route-status="Returned">Returned</a>
+                        </div>
+                    </div>
                 </nav>
             </div>
 

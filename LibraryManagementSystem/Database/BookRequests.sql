@@ -67,11 +67,23 @@ BEGIN
 END;
 GO
 
-CREATE OR ALTER PROCEDURE dbo.Student_GetBookRequests @StudentUserId INT
+CREATE OR ALTER PROCEDURE dbo.Student_GetBookRequests
+    @StudentUserId INT,
+    @Status VARCHAR(20) = NULL,
+    @PageNumber INT = NULL,
+    @PageSize INT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT r.RequestId, r.BookId, b.Title AS BookTitle, r.RequestDate, r.PreferredDueDate, r.FinalDueDate, r.IssueDate, i.ReturnDate, r.Status
+
+    DECLARE @Offset INT = CASE
+        WHEN @PageNumber IS NULL OR @PageSize IS NULL THEN 0
+        ELSE (@PageNumber - 1) * @PageSize
+    END;
+    DECLARE @FetchSize INT = ISNULL(@PageSize, 2147483647);
+
+    SELECT r.RequestId, r.BookId, b.Title AS BookTitle, r.RequestDate, r.PreferredDueDate,
+           r.FinalDueDate, r.IssueDate, i.ReturnDate, r.Status
     FROM dbo.BookRequests r
     INNER JOIN dbo.Books b ON b.BookId = r.BookId
     OUTER APPLY
@@ -88,7 +100,15 @@ BEGIN
                  END,
                  bi.IssueId DESC
     ) i
-    WHERE r.StudentUserId = @StudentUserId ORDER BY r.RequestDate DESC;
+    WHERE r.StudentUserId = @StudentUserId
+      AND (@Status IS NULL OR r.Status = @Status)
+    ORDER BY r.RequestDate DESC, r.RequestId DESC
+    OFFSET @Offset ROWS FETCH NEXT @FetchSize ROWS ONLY;
+
+    SELECT COUNT(*)
+    FROM dbo.BookRequests
+    WHERE StudentUserId = @StudentUserId
+      AND (@Status IS NULL OR Status = @Status);
 END;
 GO
 

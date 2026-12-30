@@ -12,6 +12,8 @@ namespace LibraryManagementPortal.Interfaces
         Task UpdateAdminPasswordHashAsync(int adminId, string passwordHash);
 
         Task<AdminDashboardViewModel> GetDashboardAsync();
+        Task<AdminDashboardViewModel> GetBookRequestsPageAsync(int page, int pageSize);
+        Task<AdminDashboardViewModel> GetBooksPageAsync(int page, int pageSize);
         Task<List<BookItemViewModel>> GetBooksAsync();
         Task<BookFormViewModel?> GetBookByIdAsync(int bookId);
         Task CreateBookAsync(BookFormViewModel model);

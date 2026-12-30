@@ -151,7 +151,8 @@ namespace LibraryManagementPortal.Repositories
 
             await using SqlCommand cmd = new SqlCommand("dbo.Admin_GetDashboardData", conn)
             {
-                CommandType = CommandType.StoredProcedure
+                CommandType = CommandType.StoredProcedure,
+                CommandTimeout = 120
             };
 
             await using SqlDataReader r = await cmd.ExecuteReaderAsync();
@@ -309,6 +310,127 @@ namespace LibraryManagementPortal.Repositories
             while (await r.ReadAsync())
                 requests.Add(new BookRequestViewModel { RequestId = Convert.ToInt32(r["RequestId"]), BookId = Convert.ToInt32(r["BookId"]), BookTitle = r["BookTitle"].ToString() ?? "", StudentUserId = Convert.ToInt32(r["StudentUserId"]), StudentName = r["StudentName"].ToString() ?? "", RequestDate = Convert.ToDateTime(r["RequestDate"]), PreferredDueDate = Convert.ToDateTime(r["PreferredDueDate"]), FinalDueDate = r["FinalDueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["FinalDueDate"]), IssueDate = r["IssueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["IssueDate"]), ReturnDate = returnDateOrdinal < 0 || r.IsDBNull(returnDateOrdinal) ? null : r.GetDateTime(returnDateOrdinal), Status = r["Status"].ToString() ?? "Pending" });
             return requests;
+        }
+
+        public async Task<AdminDashboardViewModel> GetBookRequestsPageAsync(int page, int pageSize)
+        {
+            page = Math.Max(1, page);
+            pageSize = Math.Max(1, pageSize);
+
+            var dashboard = new AdminDashboardViewModel
+            {
+                CurrentRequestPage = page
+            };
+
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            const string query = @"
+                SELECT
+                    r.RequestId,
+                    r.BookId,
+                    b.Title AS BookTitle,
+                    r.StudentUserId,
+                    CONCAT(u.FirstName, ' ', u.LastName) AS StudentName,
+                    r.RequestDate,
+                    r.PreferredDueDate,
+                    r.FinalDueDate,
+                    r.IssueDate,
+                    i.ReturnDate,
+                    r.Status,
+                    COUNT(*) OVER() AS TotalRequestCount
+                FROM dbo.BookRequests AS r
+                INNER JOIN dbo.Books AS b ON b.BookId = r.BookId
+                INNER JOIN dbo.Users AS u ON u.UserId = r.StudentUserId
+                OUTER APPLY
+                (
+                    SELECT TOP (1) bi.ReturnDate
+                    FROM dbo.BookIssues AS bi
+                    INNER JOIN dbo.BookCopies AS bc ON bc.CopyId = bi.CopyId
+                    WHERE bc.BookId = r.BookId
+                      AND bi.StudentId = r.StudentUserId
+                    ORDER BY CASE
+                                 WHEN r.IssueDate IS NOT NULL
+                                      AND CONVERT(date, bi.IssueDate) = CONVERT(date, r.IssueDate) THEN 0
+                                 ELSE 1
+                             END,
+                             bi.IssueId DESC
+                ) AS i
+                ORDER BY CASE WHEN r.Status = 'Pending' THEN 0 ELSE 1 END, r.RequestDate DESC
+                OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;";
+
+            await using SqlCommand cmd = new SqlCommand(query, conn);
+            cmd.Parameters.Add("@Offset", SqlDbType.Int).Value = (page - 1) * pageSize;
+            cmd.Parameters.Add("@PageSize", SqlDbType.Int).Value = pageSize;
+
+            await using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                dashboard.BookRequests.Add(new BookRequestViewModel
+                {
+                    RequestId = Convert.ToInt32(reader["RequestId"]),
+                    BookId = Convert.ToInt32(reader["BookId"]),
+                    BookTitle = reader["BookTitle"].ToString() ?? "",
+                    StudentUserId = Convert.ToInt32(reader["StudentUserId"]),
+                    StudentName = reader["StudentName"].ToString() ?? "",
+                    RequestDate = Convert.ToDateTime(reader["RequestDate"]),
+                    PreferredDueDate = Convert.ToDateTime(reader["PreferredDueDate"]),
+                    FinalDueDate = reader["FinalDueDate"] == DBNull.Value ? null : Convert.ToDateTime(reader["FinalDueDate"]),
+                    IssueDate = reader["IssueDate"] == DBNull.Value ? null : Convert.ToDateTime(reader["IssueDate"]),
+                    ReturnDate = reader["ReturnDate"] == DBNull.Value ? null : Convert.ToDateTime(reader["ReturnDate"]),
+                    Status = reader["Status"].ToString() ?? "Pending"
+                });
+
+                dashboard.TotalRequestPages = (int)Math.Ceiling(
+                    Convert.ToInt32(reader["TotalRequestCount"]) / (double)pageSize);
+            }
+
+            return dashboard;
+        }
+
+        public async Task<AdminDashboardViewModel> GetBooksPageAsync(int page, int pageSize)
+        {
+            page = Math.Max(1, page);
+            pageSize = Math.Max(1, pageSize);
+
+            var dashboard = new AdminDashboardViewModel
+            {
+                CurrentPage = page
+            };
+
+            await using SqlConnection conn = _dbConnection.GetConnection();
+            await conn.OpenAsync();
+
+            const string query = @"
+                SELECT
+                    b.BookId,
+                    b.Title,
+                    b.Author,
+                    b.CoverImageUrl,
+                    c.CategoryName AS Category,
+                    COUNT(bc.CopyId) AS TotalQuantity,
+                    SUM(CASE WHEN bc.Status = 'Available' THEN 1 ELSE 0 END) AS AvailableQuantity,
+                    COUNT(*) OVER() AS TotalBookCount
+                FROM dbo.Books AS b
+                LEFT JOIN dbo.Categories AS c ON c.CategoryId = b.CategoryId
+                LEFT JOIN dbo.BookCopies AS bc ON bc.BookId = b.BookId
+                GROUP BY b.BookId, b.Title, b.Author, b.CoverImageUrl, c.CategoryName
+                ORDER BY b.BookId
+                OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;";
+
+            await using SqlCommand cmd = new SqlCommand(query, conn);
+            cmd.Parameters.Add("@Offset", SqlDbType.Int).Value = (page - 1) * pageSize;
+            cmd.Parameters.Add("@PageSize", SqlDbType.Int).Value = pageSize;
+
+            await using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                dashboard.Books.Add(MapBookItem(reader));
+                dashboard.TotalBookCount = Convert.ToInt32(reader["TotalBookCount"]);
+            }
+
+            dashboard.TotalPages = (int)Math.Ceiling((double)dashboard.TotalBookCount / pageSize);
+            return dashboard;
         }
 
         public async Task<List<BookItemViewModel>> GetBooksAsync()

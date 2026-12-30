@@ -15,6 +15,13 @@ namespace LibraryManagementPortal.ViewModels
         public List<StudentIssuedBookViewModel> IssuedBooks { get; set; } = new();
         public List<StudentReservationViewModel> Reservations { get; set; } = new();
         public List<BookRequestViewModel> BookRequests { get; set; } = new();
+        public string? RequestStatusFilter { get; set; }
+        public int CurrentRequestPage { get; set; } = 1;
+        public int RequestPageSize { get; set; } = 10;
+        public int TotalRequestCount { get; set; }
+        public int TotalRequestPages => RequestPageSize > 0
+            ? (int)Math.Ceiling(TotalRequestCount / (double)RequestPageSize)
+            : 0;
     }
 
     public class StudentCatalogBookViewModel

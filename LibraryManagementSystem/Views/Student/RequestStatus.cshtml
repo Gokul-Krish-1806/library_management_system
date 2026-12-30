@@ -6,13 +6,17 @@
     ViewData["Title"] = "Book Status";
     Layout = "_StudentLayout";
     var catalogBooks = Model?.CatalogBooks ?? new List<LibraryManagementPortal.ViewModels.StudentCatalogBookViewModel>();
-    var requestGroups = new[]
+    string? selectedStatus = ViewBag.SelectedRequestStatus as string;
+    var allRequestGroups = new[]
     {
         new { Title = "Pending Requests", Key = "Pending", Requests = (Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>()).Where(request => string.Equals(request.Status, "Pending", StringComparison.OrdinalIgnoreCase)).ToList() },
         new { Title = "Approved Requests", Key = "Approved", Requests = (Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>()).Where(request => string.Equals(request.Status, "Approved", StringComparison.OrdinalIgnoreCase)).ToList() },
         new { Title = "Rejected Requests", Key = "Rejected", Requests = (Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>()).Where(request => string.Equals(request.Status, "Rejected", StringComparison.OrdinalIgnoreCase)).ToList() },
         new { Title = "Returned Requests", Key = "Returned", Requests = (Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>()).Where(request => string.Equals(request.Status, "Returned", StringComparison.OrdinalIgnoreCase)).ToList() }
     };
+    var requestGroups = allRequestGroups
+        .Where(group => selectedStatus != null && group.Key == selectedStatus)
+        .ToArray();
 }
 
 <div class="student-section is-active" data-section-panel="requests">
@@ -24,16 +28,11 @@
     </div>
 
     <div class="book-status-panel">
-        <button type="button" class="book-status-toggle" data-book-requests-toggle aria-expanded="true" aria-controls="bookRequestsSubmenu">
-            <span>My Book Requests</span>
-            <span class="book-status-toggle-icon">?</span>
-        </button>
-
         <div id="bookRequestsSubmenu" class="book-status-submenu" data-book-requests-submenu>
             @foreach (var group in requestGroups)
             {
-                bool expanded = group.Key == "Approved" && group.Requests.Count > 0;
-                <section class="request-accordion @(expanded ? "is-expanded" : "")" data-request-accordion>
+                bool expanded = selectedStatus == group.Key || (selectedStatus == null && group.Key == "Approved" && group.Requests.Count > 0);
+                <section class="request-accordion @(expanded ? "is-expanded" : "") @(selectedStatus != null ? "selected-request" : "")" data-request-accordion>
                     <button type="button" class="request-accordion-toggle" data-request-toggle aria-expanded="@(expanded.ToString().ToLowerInvariant())">
                         <span>@group.Title</span><span class="request-accordion-icon">@(expanded ? "?" : "+")</span>
                     </button>
@@ -76,4 +75,27 @@
             }
         </div>
     </div>
+
+    @if (Model.TotalRequestCount > 0)
+    {
+        <div class="request-pagination" aria-label="Book status pagination">
+            <nav class="request-pagination-controls" aria-label="Book status pages">
+                <a class="request-page-link @(Model.CurrentRequestPage <= 1 ? "is-disabled" : "")"
+                   asp-action="RequestStatus" asp-route-status="@selectedStatus" asp-route-page="1" asp-route-pageSize="@Model.RequestPageSize" aria-disabled="@(Model.CurrentRequestPage <= 1)">First</a>
+                <a class="request-page-link @(Model.CurrentRequestPage <= 1 ? "is-disabled" : "")"
+                   asp-action="RequestStatus" asp-route-status="@selectedStatus" asp-route-page="@(Model.CurrentRequestPage - 1)" asp-route-pageSize="@Model.RequestPageSize" aria-disabled="@(Model.CurrentRequestPage <= 1)">Previous</a>
+
+                @for (int pageNumber = 1; pageNumber <= Model.TotalRequestPages; pageNumber++)
+                {
+                    <a class="request-page-link @(pageNumber == Model.CurrentRequestPage ? "is-current" : "")"
+                       asp-action="RequestStatus" asp-route-status="@selectedStatus" asp-route-page="@pageNumber" asp-route-pageSize="@Model.RequestPageSize" aria-current="@(pageNumber == Model.CurrentRequestPage ? "page" : null)">@pageNumber</a>
+                }
+
+                <a class="request-page-link @(Model.CurrentRequestPage >= Model.TotalRequestPages ? "is-disabled" : "")"
+                   asp-action="RequestStatus" asp-route-status="@selectedStatus" asp-route-page="@(Model.CurrentRequestPage + 1)" asp-route-pageSize="@Model.RequestPageSize" aria-disabled="@(Model.CurrentRequestPage >= Model.TotalRequestPages)">Next</a>
+                <a class="request-page-link @(Model.CurrentRequestPage >= Model.TotalRequestPages ? "is-disabled" : "")"
+                   asp-action="RequestStatus" asp-route-status="@selectedStatus" asp-route-page="@Model.TotalRequestPages" asp-route-pageSize="@Model.RequestPageSize" aria-disabled="@(Model.CurrentRequestPage >= Model.TotalRequestPages)">Last</a>
+            </nav>
+        </div>
+    }
 </div>

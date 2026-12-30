@@ -12,12 +12,12 @@
     <div class="section-heading">
         <div>
             <h2>Borrow Books</h2>
-            <p class="borrow-books-description">Browse all titles, covers, categories, and live copy counts.</p>
+            <p class="borrow-books-description">Browse all titles, covers, and live copy counts.</p>
         </div>
         <div class="catalog-toolbar">
             <div class="catalog-search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="search" id="catalogBookSearch" placeholder="Search title, author, category..." autocomplete="off" />
+                <input type="search" id="catalogBookSearch" placeholder="Search title, author..." autocomplete="off" />
             </div>
         </div>
     </div>
@@ -29,7 +29,6 @@
                     <th>Cover</th>
                     <th>Title</th>
                     <th>Author</th>
-                    <th>Category</th>
                     <th>Available / Total</th>
                     <th>Request Due Date</th>
                 </tr>
@@ -37,7 +36,7 @@
             <tbody>
                 @if (catalogBooks.Count == 0)
                 {
-                    <tr><td colspan="6">No books found in the catalog.</td></tr>
+                    <tr><td colspan="5">No books found in the catalog.</td></tr>
                 }
                 else
                 {
@@ -50,7 +49,6 @@
                             </td>
                             <td class="book-title-cell">@book.Title</td>
                             <td>@book.Author</td>
-                            <td>@book.Category</td>
                             <td class="stock-cell">@book.AvailableCopies / @book.TotalCopies</td>
                             <td>
                                 @if (book.AvailableCopies > 0)

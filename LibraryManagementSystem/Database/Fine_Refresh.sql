@@ -5,6 +5,34 @@ IF NOT EXISTS
 (
     SELECT 1
     FROM sys.indexes
+    WHERE object_id = OBJECT_ID(N'dbo.BookIssues')
+      AND name = N'IX_BookIssues_ActiveDueDate'
+)
+BEGIN
+    CREATE INDEX IX_BookIssues_ActiveDueDate
+        ON dbo.BookIssues (ReturnDate, DueDate)
+        INCLUDE (IssueId, Status, StudentId, CopyId);
+END;
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.indexes
+    WHERE object_id = OBJECT_ID(N'dbo.Fines')
+      AND name = N'IX_Fines_PaymentStatusPaidAt'
+)
+BEGIN
+    CREATE INDEX IX_Fines_PaymentStatusPaidAt
+        ON dbo.Fines (PaymentStatus, PaidAt)
+        INCLUDE (IssueId, Amount);
+END;
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.indexes
     WHERE object_id = OBJECT_ID(N'dbo.Fines')
       AND name = N'UX_Fines_IssueId'
 )

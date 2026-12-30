@@ -127,6 +127,41 @@
                 </tbody>
             </table>
         </div>
+        @if (Model.TotalRequestPages > 0)
+        {
+            <nav aria-label="Book request pages">
+                <ul class="pagination">
+                    <li class="page-item @(Model.CurrentRequestPage == 1 ? "disabled" : "")">
+                        @if (Model.CurrentRequestPage == 1)
+                        {
+                            <span class="page-link">Previous</span>
+                        }
+                        else
+                        {
+                            <a class="page-link" asp-action="Index" asp-route-tab="requests" asp-route-page="@(Model.CurrentRequestPage - 1)">Previous</a>
+                        }
+                    </li>
+
+                    @for (int pageNumber = 1; pageNumber <= Model.TotalRequestPages; pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.CurrentRequestPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-tab="requests" asp-route-page="@pageNumber">@pageNumber</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.CurrentRequestPage == Model.TotalRequestPages ? "disabled" : "")">
+                        @if (Model.CurrentRequestPage == Model.TotalRequestPages)
+                        {
+                            <span class="page-link">Next</span>
+                        }
+                        else
+                        {
+                            <a class="page-link" asp-action="Index" asp-route-tab="requests" asp-route-page="@(Model.CurrentRequestPage + 1)">Next</a>
+                        }
+                    </li>
+                </ul>
+            </nav>
+        }
     </div>
 </section>
 
@@ -218,6 +253,7 @@
     <div class="card">
         <div class="card-head">
             <h2>Catalog</h2>
+            <span>Total books: @Model.TotalBookCount</span>
         </div>
         <div class="table-wrap">
             <table class="data-table searchable-table">
@@ -281,6 +317,39 @@
                 </tbody>
             </table>
         </div>
+        @if (Model.TotalPages > 0)
+        {
+            <nav aria-label="Book pages">
+                <ul class="pagination">
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        @if (Model.CurrentPage == 1)
+                        {
+                            <span class="page-link">Previous</span>
+                        }
+                        else
+                        {
+                            <a class="page-link" asp-action="Index" asp-route-tab="books" asp-route-page="@(Model.CurrentPage - 1)">Previous</a>
+                        }
+                    </li>
+                    @for (int pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-tab="books" asp-route-page="@pageNumber">@pageNumber</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                        @if (Model.CurrentPage == Model.TotalPages)
+                        {
+                            <span class="page-link">Next</span>
+                        }
+                        else
+                        {
+                            <a class="page-link" asp-action="Index" asp-route-tab="books" asp-route-page="@(Model.CurrentPage + 1)">Next</a>
+                        }
+                    </li>
+                </ul>
+            </nav>
+        }
     </div>
 </section>
 

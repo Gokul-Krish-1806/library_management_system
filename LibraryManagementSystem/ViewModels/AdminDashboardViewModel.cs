@@ -16,6 +16,11 @@ namespace LibraryManagementPortal.ViewModels
         public List<IssueRecordViewModel> ActiveIssues { get; set; } = new();
         public List<FineReportViewModel> Fines { get; set; } = new();
         public List<BookRequestViewModel> BookRequests { get; set; } = new();
+        public int CurrentPage { get; set; }
+        public int TotalPages { get; set; }
+        public int TotalBookCount { get; set; }
+        public int CurrentRequestPage { get; set; }
+        public int TotalRequestPages { get; set; }
     }
 
     public class BookRequestViewModel

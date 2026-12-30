@@ -13,6 +13,116 @@
     --radius: 12px;
 }
 
+.book-filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.book-filter-form input {
+    max-width: 320px;
+}
+
+.book-filter-form select {
+    max-width: 220px;
+}
+
+.book-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.pagination-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.page-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.page-number:hover,
+.page-number.is-current {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.pagination-links .disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.card > nav[aria-label="Book pages"],
+.card > nav[aria-label="Book request pages"] {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+}
+
+.card > nav[aria-label="Book pages"] .pagination,
+.card > nav[aria-label="Book request pages"] .pagination {
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #f8fafc;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.card > nav[aria-label="Book pages"] .page-link,
+.card > nav[aria-label="Book request pages"] .page-link {
+    min-width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    color: var(--primary);
+    background: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.card > nav[aria-label="Book pages"] a.page-link:hover,
+.card > nav[aria-label="Book request pages"] a.page-link:hover {
+    color: #fff;
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+.card > nav[aria-label="Book pages"] .page-item.active .page-link,
+.card > nav[aria-label="Book request pages"] .page-item.active .page-link {
+    color: #fff;
+    background: var(--primary);
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
+}
+
+.card > nav[aria-label="Book pages"] .page-item.disabled .page-link,
+.card > nav[aria-label="Book request pages"] .page-item.disabled .page-link {
+    color: #94a3b8;
+    background: #e2e8f0;
+    opacity: 1;
+}
+
 .fine-filter {
     display: flex;
     gap: 8px;
@@ -247,12 +357,23 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
+    margin: -16px -16px 0;
+    padding: 14px 16px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
 }
 
 .topbar-left {
     display: flex;
     align-items: center;
     gap: 12px;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
 }
 
 .topbar h1 {
@@ -288,7 +409,61 @@ body {
         border-radius: 10px;
         background: var(--surface);
         min-width: 240px;
-    }
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.topbar-create-admin,
+.topbar-logout {
+    min-height: 50px;
+    border-radius: 10px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.topbar-create-admin {
+    padding: 0 18px;
+    background: linear-gradient(135deg, #111827, #263653);
+    color: #fff;
+    border: 1px solid #111827;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.topbar-create-admin:hover {
+    background: linear-gradient(135deg, #1f2937, #344b70);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+}
+
+.topbar-logout {
+    padding: 0 10px;
+    background: #eef3fa;
+    color: #1f355d;
+    border: 1px solid transparent;
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.topbar-logout:hover {
+    background: #dce7f5;
+    color: #111827;
+    transform: translateY(-1px);
+}
+
+.topbar-create-admin:focus-visible,
+.topbar-logout:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.3);
+    outline-offset: 3px;
+}
 
 .kpi-grid {
     display: grid;
@@ -685,6 +860,8 @@ select {
 
     .topbar {
         align-items: flex-start;
+        margin: -16px -16px 0;
+        padding: 14px 16px;
     }
 
     .topbar-left,
@@ -695,6 +872,20 @@ select {
 
     .topbar-actions,
     .topbar-actions .search-box {
+        width: 100%;
+    }
+
+    .topbar-actions {
+        justify-content: stretch;
+        flex-wrap: wrap;
+    }
+
+    .topbar-actions .topbar-create-admin,
+    .topbar-actions .topbar-logout-form {
+        flex: 1 1 140px;
+    }
+
+    .topbar-actions .topbar-logout {
         width: 100%;
     }
 

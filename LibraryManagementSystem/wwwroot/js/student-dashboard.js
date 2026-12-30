@@ -162,4 +162,18 @@
     const pageSection = document.querySelector("[data-section-panel]")?.dataset.sectionPanel;
     const initialSection = hashSection || querySection || pageSection || "dashboard";
     activateSection(initialSection, Boolean(querySection && !hashSection));
+
+    const bookStatusMenu = document.querySelector(".nav-status-menu");
+    const bookStatusToggle = bookStatusMenu?.querySelector(":scope > .nav-item");
+
+    bookStatusToggle?.addEventListener("click", function (e) {
+        e.preventDefault();
+        bookStatusMenu.classList.toggle("is-open");
+    });
+
+    document.addEventListener("click", function (e) {
+        if (bookStatusMenu && !bookStatusMenu.contains(e.target)) {
+            bookStatusMenu.classList.remove("is-open");
+        }
+    });
 });

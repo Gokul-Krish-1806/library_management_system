@@ -45,18 +45,27 @@ namespace LibraryManagementPortal.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> RequestStatus()
+        public async Task<IActionResult> RequestStatus(string? status, int page = 1, int pageSize = 10)
         {
-            return View(await LoadStudentPageAsync());
+            string[] validStatuses = { "Pending", "Approved", "Rejected", "Returned" };
+            string? selectedStatus = validStatuses.FirstOrDefault(validStatus =>
+                string.Equals(validStatus, status, StringComparison.OrdinalIgnoreCase));
+
+            int[] validPageSizes = { 10, 25, 50 };
+            pageSize = validPageSizes.Contains(pageSize) ? pageSize : 10;
+            page = Math.Max(page, 1);
+
+            ViewBag.SelectedRequestStatus = selectedStatus;
+            return View(await LoadStudentPageAsync(selectedStatus, page, pageSize));
         }
 
-        private async Task<StudentPortalViewModel> LoadStudentPageAsync()
+        private async Task<StudentPortalViewModel> LoadStudentPageAsync(string? requestStatus = null, int requestPage = 1, int requestPageSize = 10)
         {
             Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
             Response.Headers["Pragma"] = "no-cache";
             Response.Headers["Expires"] = "0";
 
-            StudentPortalViewModel viewModel = await LoadPortalAsync(GetCurrentUserId());
+            StudentPortalViewModel viewModel = await LoadPortalAsync(GetCurrentUserId(), requestStatus, requestPage, requestPageSize);
             ViewBag.HasStudentAlert = viewModel.OverdueCount > 0 || viewModel.PendingFine > 0m;
             return viewModel;
         }
@@ -67,11 +76,14 @@ namespace LibraryManagementPortal.Controllers
             return int.TryParse(claim, out int id) ? id : 0;
         }
 
-        private async Task<StudentPortalViewModel> LoadPortalAsync(int studentId)
+        private async Task<StudentPortalViewModel> LoadPortalAsync(int studentId, string? requestStatus = null, int requestPage = 1, int requestPageSize = 10)
         {
             var vm = new StudentPortalViewModel
             {
-                StudentUserId = studentId
+                StudentUserId = studentId,
+                RequestStatusFilter = requestStatus,
+                CurrentRequestPage = requestPage,
+                RequestPageSize = requestStatus == null ? 10 : requestPageSize
             };
 
             await using SqlConnection conn = _dbConnection.GetConnection();
@@ -160,22 +172,46 @@ namespace LibraryManagementPortal.Controllers
                     b.DueDate.Date < DateTime.Today);
             }
 
-            vm.BookRequests.AddRange(await LoadRequestsAsync(studentId));
+            (List<BookRequestViewModel> requests, int totalCount) = await LoadRequestsAsync(studentId, requestStatus, requestPage, requestPageSize);
+            vm.BookRequests.AddRange(requests);
+            vm.TotalRequestCount = totalCount;
             return vm;
         }
 
-        private async Task<List<BookRequestViewModel>> LoadRequestsAsync(int studentId)
+        private async Task<(List<BookRequestViewModel> Requests, int TotalCount)> LoadRequestsAsync(int studentId, string? status, int page, int pageSize)
         {
             var requests = new List<BookRequestViewModel>();
             await using SqlConnection conn = _dbConnection.GetConnection();
             await conn.OpenAsync();
             await using SqlCommand cmd = new SqlCommand("dbo.Student_GetBookRequests", conn) { CommandType = CommandType.StoredProcedure };
             cmd.Parameters.Add("@StudentUserId", SqlDbType.Int).Value = studentId;
+            cmd.Parameters.Add("@Status", SqlDbType.VarChar, 20).Value = (object?)status ?? DBNull.Value;
+            cmd.Parameters.Add("@PageNumber", SqlDbType.Int).Value = status == null ? DBNull.Value : page;
+            cmd.Parameters.Add("@PageSize", SqlDbType.Int).Value = status == null ? DBNull.Value : pageSize;
+
             await using SqlDataReader r = await cmd.ExecuteReaderAsync();
             int returnDateOrd = GetOrdinalSafe(r, "ReturnDate");
             while (await r.ReadAsync())
-                requests.Add(new BookRequestViewModel { RequestId = Convert.ToInt32(r["RequestId"]), BookId = Convert.ToInt32(r["BookId"]), BookTitle = r["BookTitle"].ToString() ?? "", RequestDate = Convert.ToDateTime(r["RequestDate"]), PreferredDueDate = Convert.ToDateTime(r["PreferredDueDate"]), FinalDueDate = r["FinalDueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["FinalDueDate"]), IssueDate = r["IssueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["IssueDate"]), ReturnDate = returnDateOrd >= 0 && !r.IsDBNull(returnDateOrd) ? Convert.ToDateTime(r.GetValue(returnDateOrd)) : null, Status = r["Status"].ToString() ?? "Pending" });
-            return requests;
+            {
+                requests.Add(new BookRequestViewModel
+                {
+                    RequestId = Convert.ToInt32(r["RequestId"]),
+                    BookId = Convert.ToInt32(r["BookId"]),
+                    BookTitle = r["BookTitle"].ToString() ?? "",
+                    RequestDate = Convert.ToDateTime(r["RequestDate"]),
+                    PreferredDueDate = Convert.ToDateTime(r["PreferredDueDate"]),
+                    FinalDueDate = r["FinalDueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["FinalDueDate"]),
+                    IssueDate = r["IssueDate"] == DBNull.Value ? null : Convert.ToDateTime(r["IssueDate"]),
+                    ReturnDate = returnDateOrd >= 0 && !r.IsDBNull(returnDateOrd) ? Convert.ToDateTime(r.GetValue(returnDateOrd)) : null,
+                    Status = r["Status"].ToString() ?? "Pending"
+                });
+            }
+
+            int totalCount = 0;
+            if (await r.NextResultAsync() && await r.ReadAsync() && !r.IsDBNull(0))
+                totalCount = Convert.ToInt32(r.GetValue(0));
+
+            return (requests, totalCount);
         }
 
         [HttpPost]
