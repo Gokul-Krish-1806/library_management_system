@@ -29,7 +29,7 @@
                     <th>Cover</th>
                     <th>Title</th>
                     <th>Author</th>
-                    <th>Available / Total</th>
+                    <th>Available</th>
                     <th>Request Due Date</th>
                 </tr>
             </thead>
@@ -49,7 +49,7 @@
                             </td>
                             <td class="book-title-cell">@book.Title</td>
                             <td>@book.Author</td>
-                            <td class="stock-cell">@book.AvailableCopies / @book.TotalCopies</td>
+                            <td class="stock-cell">@book.AvailableCopies</td>
                             <td>
                                 @if (book.AvailableCopies > 0)
                                 {

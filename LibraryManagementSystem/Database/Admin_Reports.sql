@@ -25,7 +25,9 @@ BEGIN
            SUM(CASE WHEN bc.Status = 'Issued' THEN 1 ELSE 0 END) AS IssuedBooks
     FROM dbo.Categories c LEFT JOIN dbo.Books b ON b.CategoryId = c.CategoryId LEFT JOIN dbo.BookCopies bc ON bc.BookId = b.BookId
     WHERE (@Category IS NULL OR c.CategoryName = @Category) AND (@Search IS NULL OR b.Title LIKE '%' + @Search + '%' OR b.Author LIKE '%' + @Search + '%')
-    GROUP BY c.CategoryName ORDER BY TotalBooks DESC;
+    GROUP BY c.CategoryName
+    HAVING COUNT(bc.CopyId) > 0
+    ORDER BY TotalBooks DESC;
 END;
 GO
 

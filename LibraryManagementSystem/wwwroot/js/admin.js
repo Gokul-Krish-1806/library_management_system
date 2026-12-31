@@ -39,11 +39,6 @@
             btn.classList.toggle("is-active", btn.dataset.tab === validTab);
         });
 
-    reportsNavToggle?.addEventListener("click", () => {
-        const isOpen = reportsNav?.classList.toggle("is-open") ?? false;
-        reportsNavToggle.setAttribute("aria-expanded", String(isOpen));
-    });
-
         document.querySelectorAll(".panel[data-panel]").forEach((panel) => {
             panel.classList.toggle("is-visible", panel.dataset.panel === validTab);
         });
@@ -155,6 +150,18 @@
         link.addEventListener("click", () => {
             finesNav.classList.remove("is-open");
             finesNavToggle?.setAttribute("aria-expanded", "false");
+        });
+    });
+
+    reportsNavToggle?.addEventListener("click", () => {
+        const isOpen = reportsNav?.classList.toggle("is-open") ?? false;
+        reportsNavToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    reportsNav?.querySelectorAll(".nav-dropdown-menu a").forEach((link) => {
+        link.addEventListener("click", () => {
+            reportsNav.classList.remove("is-open");
+            reportsNavToggle?.setAttribute("aria-expanded", "false");
         });
     });
 
