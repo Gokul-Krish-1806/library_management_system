@@ -152,7 +152,7 @@ BEGIN
         b.Title,
         b.Author,
         CAST(b.CategoryId AS NVARCHAR(50)) AS Category,
-        COALESCE(NULLIF(b.CoverImageUrl, N''), b.CoverImage) AS CoverImageUrl,
+        b.CoverImageUrl,
         COUNT(bc.CopyId) AS TotalCopies,
         SUM(CASE
             WHEN bc.CopyId IS NULL THEN 0
@@ -162,13 +162,13 @@ BEGIN
     FROM dbo.Books AS b
     LEFT JOIN dbo.BookCopies AS bc ON bc.BookId = b.BookId
     LEFT JOIN ActiveIssuedCopies AS aic ON aic.CopyId = bc.CopyId
-    GROUP BY b.BookId, b.Title, b.Author, b.CategoryId, b.CoverImageUrl, b.CoverImage;
+        GROUP BY b.BookId, b.Title, b.Author, b.CategoryId, b.CoverImageUrl;
 
     SELECT
         bi.IssueId,
         b.Title AS BookTitle,
         b.Author,
-        COALESCE(NULLIF(b.CoverImageUrl, N''), b.CoverImage) AS CoverImageUrl,
+        b.CoverImageUrl,
         bi.IssueDate,
         bi.DueDate,
         bi.ReturnDate,

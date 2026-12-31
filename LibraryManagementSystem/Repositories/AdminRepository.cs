@@ -33,9 +33,11 @@ namespace LibraryManagementPortal.Repositories
             return categories;
         }
 
-        public async Task<ReportViewModel> GetReportAsync(string reportType, ReportFilterViewModel filter)
+        public async Task<ReportViewModel> GetReportAsync(string reportType, ReportFilterViewModel filter, int page = 1, int pageSize = ReportViewModel.DefaultPageSize)
         {
-            var report = new ReportViewModel { ReportType = reportType, Filter = filter };
+            page = Math.Max(1, page);
+            pageSize = Math.Max(1, pageSize);
+            var report = new ReportViewModel { ReportType = reportType, Filter = filter, CurrentPage = page, PageSize = pageSize };
             string procedure = reportType switch
             {
                 "students" => "dbo.Admin_ReportStudents",
@@ -75,6 +77,15 @@ namespace LibraryManagementPortal.Repositories
                     report.Rows.Add(row);
                 }
             }
+
+            report.TotalRecords = report.Rows.Count;
+            int totalPages = Math.Max(1, (int)Math.Ceiling(report.TotalRecords / (double)pageSize));
+            page = Math.Min(page, totalPages);
+            report.CurrentPage = page;
+            report.Rows = report.Rows
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
 
             return report;
         }

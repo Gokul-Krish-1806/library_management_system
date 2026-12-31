@@ -18,6 +18,7 @@
         <div><label>To</label><input type="date" name="ToDate" value="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")" /></div>
         <div><label>Search</label><input type="search" name="Search" value="@Model.Filter.Search" placeholder="Search report..." /></div>
         <div><label>Category</label><select name="Category"><option value="">All categories</option>@foreach (var category in Model.Categories) { <option selected="@(category == Model.Filter.Category)">@category</option> }</select></div>
+        <input type="hidden" name="page" value="1" />
         <button class="btn btn-primary" type="submit">Apply</button>
     </form>
     <div class="report-metrics">@foreach (var metric in Model.Metrics) { <article class="report-metric"><span>@metric.Label</span><strong>@(metric.Format == "currency" ? $"?{metric.Value:N2}" : metric.Value.ToString("N0"))</strong></article> }</div>
@@ -26,4 +27,8 @@
         <div class="report-table card"><div class="table-wrap"><table class="data-table"><thead><tr>@foreach (var key in Model.Rows[0].Values.Keys) { <th>@key</th> }</tr></thead><tbody>@foreach (var row in Model.Rows) { <tr>@foreach (var value in row.Values.Values) { <td>@DisplayReportValue(value)</td> }</tr> }</tbody></table></div></div>
     }
     else { <div class="card report-empty">No report data matches the selected filters.</div> }
+    @if (Model.TotalRecords > 0)
+    {
+        @await Html.PartialAsync("~/Views/Reports/_ReportPagination.cshtml", Model)
+    }
 </section>

@@ -408,6 +408,11 @@ body {
     font-weight: 500;
 }
 
+.live-copy-counts {
+    color: #0f766e;
+    font-weight: 700;
+}
+
 .request-status-description {
     color: #000000 !important;
 }

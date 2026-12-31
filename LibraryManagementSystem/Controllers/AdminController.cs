@@ -547,27 +547,27 @@ namespace LibraryManagementPortal.Controllers
         }
 
         [HttpGet]
-        public Task<IActionResult> Reports(ReportFilterViewModel filter) => Report("books", filter);
+        public Task<IActionResult> Reports(ReportFilterViewModel filter, int page = 1) => Report("books", filter, page);
 
         [HttpGet]
-        public Task<IActionResult> BookReports(ReportFilterViewModel filter) => Report("books", filter);
+        public Task<IActionResult> BookReports(ReportFilterViewModel filter, int page = 1) => Report("books", filter, page);
 
         [HttpGet]
-        public Task<IActionResult> StudentReports(ReportFilterViewModel filter) => Report("students", filter);
+        public Task<IActionResult> StudentReports(ReportFilterViewModel filter, int page = 1) => Report("students", filter, page);
 
         [HttpGet]
-        public Task<IActionResult> IssueReports(ReportFilterViewModel filter) => Report("issues", filter);
+        public Task<IActionResult> IssueReports(ReportFilterViewModel filter, int page = 1) => Report("issues", filter, page);
 
         [HttpGet]
-        public Task<IActionResult> FineReports(ReportFilterViewModel filter) => Report("fines", filter);
+        public Task<IActionResult> FineReports(ReportFilterViewModel filter, int page = 1) => Report("fines", filter, page);
 
         [HttpGet]
-        public Task<IActionResult> OverdueReports(ReportFilterViewModel filter) => Report("overdue", filter);
+        public Task<IActionResult> OverdueReports(ReportFilterViewModel filter, int page = 1) => Report("overdue", filter, page);
 
         [HttpGet]
-        public Task<IActionResult> RequestReports(ReportFilterViewModel filter) => Report("requests", filter);
+        public Task<IActionResult> RequestReports(ReportFilterViewModel filter, int page = 1) => Report("requests", filter, page);
 
-        private async Task<IActionResult> Report(string type, ReportFilterViewModel? filter = null)
+        private async Task<IActionResult> Report(string type, ReportFilterViewModel? filter = null, int page = 1)
         {
             filter ??= new ReportFilterViewModel();
             DateTime today = DateTime.Today;
@@ -579,7 +579,7 @@ namespace LibraryManagementPortal.Controllers
                 _ => (filter.FromDate, filter.ToDate)
             };
 
-            var model = await _adminRepository.GetReportAsync(type, filter);
+            var model = await _adminRepository.GetReportAsync(type, filter, page);
             model.Categories = await _adminRepository.GetReportCategoriesAsync();
             model.Title = type switch
             {
