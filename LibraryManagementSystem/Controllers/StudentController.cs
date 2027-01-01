@@ -5,10 +5,12 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using LibraryManagementPortal.Data;
 using LibraryManagementPortal.Interfaces;
+using LibraryManagementPortal.Models;
 using LibraryManagementPortal.ViewModels;
 
 namespace LibraryManagementPortal.Controllers
@@ -18,11 +20,13 @@ namespace LibraryManagementPortal.Controllers
     {
         private readonly DbConnection _dbConnection;
         private readonly IUserRepository _userRepository;
+        private readonly IPasswordHasher<ApplicationUser> _passwordHasher;
 
-        public StudentController(DbConnection dbConnection, IUserRepository userRepository)
+        public StudentController(DbConnection dbConnection, IUserRepository userRepository, IPasswordHasher<ApplicationUser> passwordHasher)
         {
             _dbConnection = dbConnection;
             _userRepository = userRepository;
+            _passwordHasher = passwordHasher;
         }
 
         [HttpGet]
@@ -35,8 +39,82 @@ namespace LibraryManagementPortal.Controllers
         [HttpGet]
         public async Task<IActionResult> Account()
         {
-            return View(await LoadStudentPageAsync());
+            StudentPortalViewModel model = await LoadStudentPageAsync();
+            model.Profile = await _userRepository.GetByIdAsync(GetCurrentUserId());
+            (StudentPortalViewModel activity, List<StudentBorrowingHistoryViewModel> history) = await _userRepository.GetAccountActivityAsync(GetCurrentUserId());
+            model.IssuedCount = activity.IssuedCount;
+            model.ReturnedCount = activity.ReturnedCount;
+            model.OverdueCount = activity.OverdueCount;
+            model.PendingFine = activity.PendingFine;
+            model.TotalRequestCount = activity.TotalRequestCount;
+            model.PendingRequestCount = activity.PendingRequestCount;
+            model.ApprovedRequestCount = activity.ApprovedRequestCount;
+            model.RejectedRequestCount = activity.RejectedRequestCount;
+            model.BorrowingHistory = history;
+            return View(model);
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateProfile(StudentProfileUpdateViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Please correct the profile details and try again.";
+                return RedirectToAction(nameof(Account));
+            }
+
+            bool updated = await _userRepository.UpdateProfileAsync(GetCurrentUserId(), new ApplicationUser
+            {
+                FirstName = model.FirstName, LastName = model.LastName, PhoneNumber = model.PhoneNumber,
+                Email = model.Email, Address = model.Address, State = model.State, City = model.City
+            });
+            TempData[updated ? "SuccessMessage" : "ErrorMessage"] = updated ? "Profile updated successfully." : "Profile could not be updated.";
+            return RedirectToAction(nameof(Account));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Enter a valid new password and confirmation.";
+                return RedirectToAction(nameof(Account));
+            }
+
+            ApplicationUser? user = await _userRepository.GetByIdAsync(GetCurrentUserId());
+            if (user == null || _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, model.CurrentPassword) == PasswordVerificationResult.Failed)
+            {
+                TempData["ErrorMessage"] = "The current password is incorrect.";
+                return RedirectToAction(nameof(Account));
+            }
+
+            await _userRepository.UpdatePasswordHashAsync(user.UserId, _passwordHasher.HashPassword(user, model.NewPassword));
+            TempData["SuccessMessage"] = "Password changed successfully.";
+            return RedirectToAction(nameof(Account));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DownloadBorrowingHistory()
+        {
+            (_, List<StudentBorrowingHistoryViewModel> history) = await _userRepository.GetAccountActivityAsync(GetCurrentUserId());
+            var csv = new System.Text.StringBuilder("Book,Author,Issued date,Due date,Returned date,Status\r\n");
+            foreach (StudentBorrowingHistoryViewModel item in history)
+                csv.AppendLine(string.Join(',', new[] { item.BookTitle, item.Author, item.IssueDate.ToString("yyyy-MM-dd"), item.DueDate.ToString("yyyy-MM-dd"), item.ReturnDate?.ToString("yyyy-MM-dd") ?? "", item.Status }.Select(EscapeCsv)));
+            return File(System.Text.Encoding.UTF8.GetBytes(csv.ToString()), "text/csv", "book-nest-borrowing-history.csv");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DownloadStudentIdCard()
+        {
+            ApplicationUser? user = await _userRepository.GetByIdAsync(GetCurrentUserId());
+            if (user == null) return NotFound();
+            string text = $"BOOK NEST LIBRARY\r\nStudent ID: {user.UserId}\r\nName: {user.FirstName} {user.LastName}\r\nEmail: {user.Email}\r\nStatus: {(user.IsActive ? "Active" : "Inactive")}\r\n";
+            return File(System.Text.Encoding.UTF8.GetBytes(text), "text/plain", $"book-nest-student-id-{user.UserId}.txt");
+        }
+
+        private static string EscapeCsv(string value) => $"\"{value.Replace("\"", "\"\"")}\"";
 
         [HttpGet]
         public async Task<IActionResult> BorrowBooks()

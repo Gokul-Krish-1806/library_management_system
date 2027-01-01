@@ -6,6 +6,7 @@ using Microsoft.Data.SqlClient;
 using LibraryManagementPortal.Data;
 using LibraryManagementPortal.Interfaces;
 using LibraryManagementPortal.Models;
+using LibraryManagementPortal.ViewModels;
 
 namespace LibraryManagementPortal.Repositories
 {
@@ -48,6 +49,28 @@ namespace LibraryManagementPortal.Repositories
                 PasswordHash = reader["PasswordHash"].ToString() ?? "",
                 Role = reader["Role"].ToString() ?? "Student",
                 IsActive = Convert.ToBoolean(reader["IsActive"])
+            };
+        }
+
+        public async Task<ApplicationUser?> GetByIdAsync(int userId)
+        {
+            await using SqlConnection connection = _dbConnection.GetConnection();
+            await connection.OpenAsync();
+            await using SqlCommand command = new SqlCommand("dbo.User_GetById", connection)
+            { CommandType = CommandType.StoredProcedure };
+            command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+            await using SqlDataReader reader = await command.ExecuteReaderAsync();
+            if (!await reader.ReadAsync()) return null;
+
+            return new ApplicationUser
+            {
+                UserId = Convert.ToInt32(reader["UserId"]), FirstName = reader["FirstName"].ToString() ?? "",
+                LastName = reader["LastName"].ToString() ?? "", DateOfBirth = Convert.ToDateTime(reader["DateOfBirth"]),
+                Gender = reader["Gender"].ToString() ?? "", PhoneNumber = Convert.ToString(reader["PhoneNumber"]) ?? "",
+                Email = reader["Email"].ToString() ?? "", Address = reader["Address"].ToString() ?? "",
+                State = reader["State"].ToString() ?? "", City = reader["City"].ToString() ?? "",
+                Username = reader["Username"].ToString() ?? "", PasswordHash = reader["PasswordHash"].ToString() ?? "",
+                Role = reader["Role"].ToString() ?? "Student", IsActive = Convert.ToBoolean(reader["IsActive"])
             };
         }
 
@@ -133,6 +156,59 @@ namespace LibraryManagementPortal.Repositories
             command.Parameters.Add("@PasswordHash", SqlDbType.VarChar, 500).Value = passwordHash;
 
             await command.ExecuteNonQueryAsync();
+        }
+
+        public async Task<bool> UpdateProfileAsync(int userId, ApplicationUser user)
+        {
+            if (!long.TryParse(user.PhoneNumber, out long phoneNumber))
+                return false;
+
+            await using SqlConnection connection = _dbConnection.GetConnection();
+            await connection.OpenAsync();
+            await using SqlCommand command = new SqlCommand("dbo.Student_UpdateAccountProfile", connection)
+            { CommandType = CommandType.StoredProcedure };
+            command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+            command.Parameters.Add("@FirstName", SqlDbType.VarChar, 100).Value = user.FirstName.Trim();
+            command.Parameters.Add("@LastName", SqlDbType.VarChar, 100).Value = user.LastName.Trim();
+            command.Parameters.Add("@PhoneNumber", SqlDbType.BigInt).Value = phoneNumber;
+            command.Parameters.Add("@Email", SqlDbType.VarChar, 256).Value = user.Email.Trim();
+            command.Parameters.Add("@Address", SqlDbType.VarChar, 500).Value = user.Address.Trim();
+            command.Parameters.Add("@State", SqlDbType.VarChar, 100).Value = user.State.Trim();
+            command.Parameters.Add("@City", SqlDbType.VarChar, 100).Value = user.City.Trim();
+            return Convert.ToInt32(await command.ExecuteScalarAsync()) > 0;
+        }
+
+        public async Task<(StudentPortalViewModel Summary, List<StudentBorrowingHistoryViewModel> History)> GetAccountActivityAsync(int studentUserId)
+        {
+            var summary = new StudentPortalViewModel();
+            var history = new List<StudentBorrowingHistoryViewModel>();
+            await using SqlConnection connection = _dbConnection.GetConnection();
+            await connection.OpenAsync();
+            await using SqlCommand command = new SqlCommand("dbo.Student_GetAccountActivity", connection)
+            { CommandType = CommandType.StoredProcedure };
+            command.Parameters.Add("@StudentUserId", SqlDbType.Int).Value = studentUserId;
+            await using SqlDataReader reader = await command.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+            {
+                summary.IssuedCount = Convert.ToInt32(reader["IssuedCount"]);
+                summary.ReturnedCount = Convert.ToInt32(reader["ReturnedCount"]);
+                summary.OverdueCount = Convert.ToInt32(reader["OverdueCount"]);
+                summary.PendingFine = Convert.ToDecimal(reader["PendingFine"]);
+                summary.TotalRequestCount = Convert.ToInt32(reader["TotalRequestCount"]);
+                summary.PendingRequestCount = Convert.ToInt32(reader["PendingRequestCount"]);
+                summary.ApprovedRequestCount = Convert.ToInt32(reader["ApprovedRequestCount"]);
+                summary.RejectedRequestCount = Convert.ToInt32(reader["RejectedRequestCount"]);
+            }
+            if (await reader.NextResultAsync())
+                while (await reader.ReadAsync())
+                    history.Add(new StudentBorrowingHistoryViewModel
+                    {
+                        IssueId = Convert.ToInt32(reader["IssueId"]), BookTitle = reader["BookTitle"].ToString() ?? "",
+                        Author = reader["Author"].ToString() ?? "", IssueDate = Convert.ToDateTime(reader["IssueDate"]),
+                        DueDate = Convert.ToDateTime(reader["DueDate"]), ReturnDate = reader["ReturnDate"] == DBNull.Value ? null : Convert.ToDateTime(reader["ReturnDate"]),
+                        Status = reader["Status"].ToString() ?? ""
+                    });
+            return (summary, history);
         }
 
         public async Task<IReadOnlyList<string>> GetStatesAsync()

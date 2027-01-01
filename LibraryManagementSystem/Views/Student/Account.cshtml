@@ -1,61 +1,78 @@
 @model LibraryManagementPortal.ViewModels.StudentPortalViewModel
-@using System.Collections.Generic
 @using System.Linq
 
 @{
     ViewData["Title"] = "My Account";
     Layout = "_StudentLayout";
-    var issuedBooks = Model?.IssuedBooks ?? new List<LibraryManagementPortal.ViewModels.StudentIssuedBookViewModel>();
-    var bookRequests = Model?.BookRequests ?? new List<LibraryManagementPortal.ViewModels.BookRequestViewModel>();
-    int overdueCount = issuedBooks.Count(book =>
-        string.Equals(book.Status, "Overdue", StringComparison.OrdinalIgnoreCase) ||
-        book.DueDate.Date < DateTime.Today);
-    decimal pendingFine = Model?.PendingFine ?? 0m;
-    string studentName = User.Identity?.Name ?? "Student";
-    int returnedBooks = bookRequests.Count(request => string.Equals(request.Status, "Returned", StringComparison.OrdinalIgnoreCase));
+    var profile = Model.Profile;
+    string studentName = profile == null ? (User.Identity?.Name ?? "Student") : $"{profile.FirstName} {profile.LastName}".Trim();
+    string initials = string.Concat(studentName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpperInvariant();
 }
 
-<div class="student-section is-active" data-section-panel="account">
-    <div class="section-heading">
-        <div>
-            <h2>My Account</h2>
-            <p class="account-description">View your profile and library account activity.</p>
-        </div>
+<div class="student-section is-active account-page" data-section-panel="account">
+    <div class="section-heading account-page-heading">
+        <div><span class="eyebrow">Book Nest member area</span><h2>My Account</h2><p class="account-description">Manage your profile, security, and library activity in one place.</p></div>
+        <i class="fa-solid fa-user-shield account-heading-icon" aria-hidden="true"></i>
     </div>
 
-    <div class="account-overview panel">
-        <div class="account-profile">
-            <div class="account-avatar" aria-hidden="true">
-                <i class="fa-regular fa-user"></i>
+    @if (profile != null)
+    {
+        <section class="account-profile-card panel">
+            <div class="profile-identity">
+                <div class="profile-avatar" aria-label="Profile avatar">@initials</div>
+                <div><span class="profile-kicker">Student profile</span><h1>@studentName</h1><p>Student ID: <strong>#@profile.UserId</strong></p></div>
             </div>
-            <div class="account-profile-details">
-                <h3>@studentName</h3>
-                <p>Student Account</p>
-            </div>
-        </div>
+            <span class="account-status @(profile.IsActive ? "is-active" : "is-inactive")"><i class="fa-solid fa-circle"></i>@(profile.IsActive ? "Active" : "Inactive")</span>
+        </section>
 
-        <div class="account-divider"></div>
-
-        <div class="account-statistics">
-            <h3>Account Statistics</h3>
-            <div class="account-stat-grid">
-                <div class="account-stat">
-                    <strong>@issuedBooks.Count</strong>
-                    <span>Issued Books</span>
-                </div>
-                <div class="account-stat">
-                    <strong>@returnedBooks</strong>
-                    <span>Returned Books</span>
-                </div>
-                <div class="account-stat">
-                    <strong>@overdueCount</strong>
-                    <span>Overdue Books</span>
-                </div>
-                <div class="account-stat">
-                    <strong>&#8377;@pendingFine.ToString("N2")</strong>
-                    <span>Pending Fine</span>
-                </div>
-            </div>
+        <div class="account-grid">
+            <section class="account-card panel">
+                <div class="account-card-heading"><div><span class="eyebrow">Personal information</span><h2>Profile details</h2></div><i class="fa-solid fa-address-card"></i></div>
+                <div class="profile-details"><div><span>Email</span><strong>@profile.Email</strong></div><div><span>Phone</span><strong>@profile.PhoneNumber</strong></div><div><span>Username</span><strong>@profile.Username</strong></div><div><span>Location</span><strong>@profile.City, @profile.State</strong></div></div>
+                <button type="button" class="btn btn-primary account-action" data-modal-target="profileModal"><i class="fa-solid fa-pen"></i>Edit Profile</button>
+            </section>
+            <section class="account-card panel security-card">
+                <div class="account-card-heading"><div><span class="eyebrow">Security</span><h2>Protect your account</h2></div><i class="fa-solid fa-lock"></i></div>
+                <p class="muted-note">Use a strong password and never share it with anyone.</p>
+                <button type="button" class="btn btn-secondary account-action" data-modal-target="passwordModal"><i class="fa-solid fa-key"></i>Change Password</button>
+            </section>
         </div>
+    }
+
+    <section class="account-card panel account-statistics-card">
+        <div class="account-card-heading"><div><span class="eyebrow">Your numbers</span><h2>Account statistics</h2></div><i class="fa-solid fa-chart-simple"></i></div>
+        <div class="account-stat-grid account-stat-grid-modern">
+            <div class="account-stat-modern blue"><i class="fa-solid fa-book-open"></i><strong>@Model.IssuedCount</strong><span>Issued Books</span></div>
+            <div class="account-stat-modern green"><i class="fa-solid fa-bookmark"></i><strong>@Model.ReturnedCount</strong><span>Returned Books</span></div>
+            <div class="account-stat-modern orange"><i class="fa-solid fa-clock"></i><strong>@Model.OverdueCount</strong><span>Overdue Books</span></div>
+            <div class="account-stat-modern red"><i class="fa-solid fa-indian-rupee-sign"></i><strong>&#8377;@Model.PendingFine.ToString("N2")</strong><span>Pending Fine</span></div>
+        </div>
+    </section>
+
+    <div class="account-grid activity-grid">
+        <section class="account-card panel">
+            <div class="account-card-heading"><div><span class="eyebrow">Requests</span><h2>Library activity</h2></div><i class="fa-solid fa-list-check"></i></div>
+            <div class="activity-list"><div><span>Total requests</span><strong>@Model.TotalRequestCount</strong></div><div><span>Pending</span><strong class="text-warning">@Model.PendingRequestCount</strong></div><div><span>Approved</span><strong class="text-success">@Model.ApprovedRequestCount</strong></div><div><span>Rejected</span><strong class="text-danger">@Model.RejectedRequestCount</strong></div></div>
+        </section>
     </div>
+
+    <section class="account-card panel history-card">
+        <div class="account-card-heading"><div><span class="eyebrow">Your reading journey</span><h2>Borrowing history</h2></div><a class="text-link" asp-action="DownloadBorrowingHistory">Download CSV <i class="fa-solid fa-download"></i></a></div>
+        @if (Model.BorrowingHistory.Count == 0) { <p class="muted-note">No borrowing history is available yet.</p> }
+        else { <div class="history-table-wrap"><table class="history-table"><thead><tr><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead><tbody>@foreach (var item in Model.BorrowingHistory) { <tr><td><strong>@item.BookTitle</strong><small>@item.Author</small></td><td>@item.IssueDate.ToString("dd MMM yyyy")</td><td>@item.DueDate.ToString("dd MMM yyyy")</td><td>@(item.ReturnDate?.ToString("dd MMM yyyy") ?? "—")</td><td><span class="history-status">@item.Status</span></td></tr> }</tbody></table></div> }
+    </section>
 </div>
+
+@if (profile != null)
+{
+    <div class="account-modal" id="profileModal" hidden><div class="account-modal-content"><button type="button" class="modal-close" data-modal-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button><span class="eyebrow">Personal information</span><h2>Edit profile</h2><form asp-action="UpdateProfile" method="post"><div class="form-grid"><label>First name<input name="FirstName" value="@profile.FirstName" required /></label><label>Last name<input name="LastName" value="@profile.LastName" required /></label><label>Email<input type="email" name="Email" value="@profile.Email" required /></label><label>Phone<input name="PhoneNumber" value="@profile.PhoneNumber" required /></label><label>City<input name="City" value="@profile.City" required /></label><label>State<input name="State" value="@profile.State" required /></label><label class="full-width">Address<textarea name="Address" required>@profile.Address</textarea></label></div>@Html.AntiForgeryToken()<button class="btn btn-primary" type="submit">Save changes</button></form></div></div>
+    <div class="account-modal" id="passwordModal" hidden><div class="account-modal-content"><button type="button" class="modal-close" data-modal-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button><span class="eyebrow">Account security</span><h2>Change password</h2><form asp-action="ChangePassword" method="post"><label>Current password<input type="password" name="CurrentPassword" autocomplete="current-password" required /></label><label>New password<input type="password" name="NewPassword" minlength="8" autocomplete="new-password" required /></label><label>Confirm password<input type="password" name="ConfirmPassword" minlength="8" autocomplete="new-password" required /></label>@Html.AntiForgeryToken()<button class="btn btn-primary" type="submit">Update password</button></form></div></div>
+}
+
+@section Scripts {
+<script>
+    document.querySelectorAll('[data-modal-target]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.modalTarget).hidden = false));
+    document.querySelectorAll('[data-modal-close]').forEach(button => button.addEventListener('click', () => button.closest('.account-modal').hidden = true));
+    document.querySelectorAll('.account-modal').forEach(modal => modal.addEventListener('click', event => { if (event.target === modal) modal.hidden = true; }));
+</script>
+}
